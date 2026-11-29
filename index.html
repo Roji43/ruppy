@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ruppy · How much can we spend today?</title>
-<meta name="description" content="One month, day by day, and the question Ruppy answers every day: how much can we spend today? For one person or a whole family. Free, no ads, no bank login. Coming soon to Google Play.">
+<meta name="description" content="One month, day by day, and the question Ruppy answers every day: how much can we spend today? For one person or a whole family. Free, no ads, no bank login. Now in early access on Google Play.">
 <link rel="canonical" href="https://roji43.github.io/ruppy/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ruppy">
 <meta property="og:url" content="https://roji43.github.io/ruppy/">
 <meta property="og:title" content="Ruppy · How much can we spend today?">
-<meta property="og:description" content="Your month's money, shared across its days. One limit for today. Free, no ads, no bank login. Coming soon to Google Play.">
+<meta property="og:description" content="Your month's money, shared across its days. One limit for today. Free, no ads, no bank login. Now in early access on Google Play.">
 <meta property="og:image" content="https://roji43.github.io/ruppy/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -77,64 +77,411 @@
 .dev .month i{ font-style: normal; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-size: 13px; }
 .dev .date{ font-size: 12px; color: var(--muted); font-weight: 600; }
 
-/* Hand-drawn arrow - positioned near input */
+/* Byline styling */
+.byline{font-size:14px;color:var(--muted);font-weight:500;margin-bottom:16px}
+
+/* Name field styling - arrow removed, using placeholder */
+.name-field {display:inline-block}
+.name-field input {font:inherit;letter-spacing:inherit;color:var(--lime);background:transparent;border:0;border-bottom:.07em solid var(--lime);padding:0 0 4px;margin:0;
+  width:6.2ch;field-sizing:content;min-width:2ch;max-width:100%;caret-color:var(--lime)}
+.name-field input::placeholder {color:#55615D;opacity:1}
+.name-field input:focus {outline:none;background:rgba(201,242,107,.08)}
+
+/* Name field with hand-drawn guide */
 .name-field {position:relative;display:inline-block}
-.hand-arrow{position:absolute;left:100%;top:8px;margin-left:10px;pointer-events:none}
-.hand-arrow svg{width:80px;height:30px}
-.hand-arrow .arrow-path{fill:none;stroke:#C9F26B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hand-arrow .arrow-text{position:absolute;left:85px;top:6px;font-size:11px;color:#C9F26B;white-space:nowrap;font-weight:600;letter-spacing:.05em}
+.name-field input {font:inherit;letter-spacing:inherit;color:var(--lime);background:transparent;border:0;border-bottom:.07em solid var(--lime);padding:0 0 4px;margin:0;
+  width:6.2ch;field-sizing:content;min-width:2ch;max-width:100%;caret-color:var(--lime)}
+.name-field input::placeholder {color:#55615D;opacity:1}
+.name-field input:focus {outline:none;background:rgba(201,242,107,.08)}
+
+/* Hand-drawn guide - hides when typing */
+.hand-drawn-guide{position:absolute;top:-12px;left:100%;margin:0 0 0 16px;display:flex;align-items:center;gap:12px;pointer-events:none;transition:opacity .3s;opacity:1}
+.hand-drawn-guide svg{width:150px;height:35px}
+.hand-drawn-guide span{font-size:11px;font-weight:600;color:#C9F26B;letter-spacing:.05em;white-space:nowrap}
 
 /* Today's date */
 .today-date{margin-top:14px;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#55615D}
 .today-date::before{content:'';width:22px;height:1px;background:#C9F26B;display:inline-block;margin-right:10px}
 
-/* Phone animation into story */
-.phone {will-change:transform;transition:transform .6s cubic-bezier(.4,0,.2,1),opacity .6s}
+/* Phone animation into story - MotionSites style */
+.phone {will-change:transform;transition:transform .8s cubic-bezier(.25,.46,.45,.94),opacity .8s}
 
-/* Story phone animation */
-.story .phone {opacity:0;animation:fadeInPhone .8s ease forwards .5s}
-@keyframes fadeInPhone {
-  to {opacity:1;transform:translateY(0)}
+/* Story phone - starts invisible, appears after animation */
+.story .phone {opacity:0}
+.phone-ready .story .phone {opacity:1;animation:slideInPhone 1s cubic-bezier(.25,.46,.45,.94) forwards}
+@keyframes slideInPhone {
+  from {opacity:0;transform:translateY(50px) scale(.95)}
+  to {opacity:1;transform:translateY(0) scale(1)}
 }
 
-/* Hero art opacity adjustments - preserve story.css positioning */
-.hero-art .hp {opacity:.6;transition:opacity .3s}
-.hero-art .hp:hover {opacity:.8}
-.hero-art .pc {opacity:.4;transition:opacity .3s}
-.hero-art .pc:hover {opacity:.6}
+/* Hero phone screens */
+
+
+/* Animation path for hero phone to story */
+@keyframes phoneToStory {
+  0% {transform:translate3d(0,0,0) rotate(-7deg);opacity:1}
+  100% {transform:translate3d(var(--target-x), var(--target-y), 0) rotate(0deg);opacity:1}
+}
+
+/* Hero art */
+.hero-art .pc {opacity:.8;transition:opacity .3s}
+.hero-art .pc:hover {opacity:1}
+
+/* Hero phone screens: real coded screens in iframes, scaled to the frame */
+/* Hero phone carousel (three coded app screens, static trio) */
+.hero-carousel {position:absolute;right:1%;top:50%;translate:0 -50%;width:560px;height:640px;z-index:1;transform:translate3d(0,var(--py,0),0)}
+.hero-carousel .track {position:absolute;inset:0}
+.hero-carousel .face {position:absolute;left:50%;top:50%;width:calc(436px*var(--s,.4));height:calc(939px*var(--s,.4));transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px))) rotate(var(--tilt,0deg))}
+.hero-carousel .face.side {opacity:.96}
+.hero-carousel .face.mid {z-index:2}
+.hero-carousel .dev {position:absolute;left:0;top:0;width:436px;height:939px;border-radius:66px;background:#050707;transform:scale(var(--s));transform-origin:0 0;
+  box-shadow:0 0 0 3px #2b3330,0 2px 6px rgba(0,0,0,.5),0 34px 64px -26px rgba(0,0,0,.62),0 0 90px -30px rgba(201,242,107,.12)}
+/* side phones sit further back: softer, shorter shadow, no glow */
+.hero-carousel .face.side .dev {box-shadow:0 0 0 3px #2b3330,0 2px 5px rgba(0,0,0,.4),0 26px 48px -24px rgba(0,0,0,.5)}
+/* the hero enters once, quietly */
+@keyframes trackIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero-carousel .track{animation:trackIn 1s cubic-bezier(.2,.7,.2,1) both}
+.hero-carousel .scene-screen {opacity:1;transition:none}
+@media (prefers-reduced-motion: reduce){.hero-carousel .track{animation:none}.hero-carousel .face{transition:none}}
 
 /* Disclaimer note styling */
 .disclaimer-note {margin-top:24px;font-size:11px;color:#55615D;line-height:1.6;max-width:600px;margin-left:auto;margin-right:auto;text-align:center}
 
 /* Header navigation - responsive */
-header.bar {position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(11,15,14,.9);backdrop-filter:blur(12px);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+header.bar {position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(11,15,14,.85);backdrop-filter:blur(12px);padding:12px clamp(16px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:20px}
 header.bar .logo {display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;color:#fff;text-decoration:none}
 header.bar .logo img {width:32px;height:32px;border-radius:8px}
 header.bar .logo b {font-size:20px}
-header.bar .nav {display:flex;gap:24px}
-header.bar .nav a {color:#C9F26B;font-size:14px;font-weight:600;text-decoration:none;transition:opacity .2s}
-header.bar .nav a:hover {opacity:.8}
-header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+/* pill nav cluster (Evervault-style) */
+header.bar .nav {display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px;margin:0 auto}
+header.bar .nav a {color:#E9EEEC;font-size:14px;font-weight:600;text-decoration:none;padding:8px 16px;border-radius:999px;transition:background .2s,color .2s}
+header.bar .nav a:hover {background:rgba(201,242,107,.14);color:#C9F26B}
+header.bar .soon {display:inline-flex;align-items:center;gap:8px;background:var(--lime,#C9F26B);color:#0B0F0E;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:10px 18px;border-radius:999px;white-space:nowrap;text-decoration:none;transition:transform .2s ease}
+header.bar .soon:hover {transform:translateY(-1px)}
+header.bar .soon::before {content:'';width:7px;height:7px;border-radius:50%;background:#0B0F0E;animation:pulseDot 2s ease-in-out infinite}
+@keyframes pulseDot {0%,100%{opacity:1}50%{opacity:.35}}
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   header.bar {flex-wrap:wrap;gap:12px}
-  header.bar .nav {order:3;width:100%;justify-content:center;gap:16px;font-size:13px}
-  header.bar .soon {display:none}
+  header.bar .nav {order:3;width:100%;justify-content:center;margin:0;overflow-x:auto;scrollbar-width:none}
+  header.bar .nav::-webkit-scrollbar {display:none}
+  header.bar .nav a {padding:7px 12px;font-size:13px;white-space:nowrap}
+  header.bar .soon {padding:8px 14px;font-size:11px}
 }
+@media (max-width: 620px) {
+  header.bar {gap:10px;padding-top:10px;padding-bottom:10px}
+  header.bar .soon {font-size:10.5px;padding:8px 12px}
+  header.bar .nav {width:100%;gap:2px;padding:4px}
+  header.bar .nav a {padding:7px 11px;font-size:12.5px}
+}
+</style>
+<style id="app-screen-css">
+.scene-screen[data-i="4"]{--bg: #F2F4F3; --ink: #111816; --muted: #55615D; --green: #0B6B4F;
+    --lime: #C9F26B; --subcard: #E9EEEC;}
+.scene-screen[data-i="4"] *{box-sizing: border-box; margin: 0; padding: 0;}
+.scene-screen[data-i="4"] .vec{position: absolute; display: block; overflow: visible;}
+.scene-screen[data-i="4"] .abs{position: absolute;}
+.scene-screen[data-i="4"] .t-clock{left: 24px; top: 8px; font-size: 15px; font-weight: 700;}
+.scene-screen[data-i="4"] .t-kicker{left: 20px; top: 39px; font-size: 12.5px; font-weight: 600; color: var(--muted);}
+.scene-screen[data-i="4"] .t-title{left: 19px; top: 56px; font-size: 30px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="4"] .t-date{left: 16px; top: 109px; font-size: 14px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="4"] .gear-btn{position: absolute; left: 348px; top: 42px; width: 44px; height: 44px;
+    border: none; border-radius: 50%; background: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="4"] .hero-card{left: 16px; top: 141px; width: 380px; height: 315.3px; background: #fff; border-radius: 30px;}
+.scene-screen[data-i="4"] .hero-lime{left: 22px; top: 147px; width: 368px; height: 253.3px; background: var(--lime); border-radius: 24px;}
+.scene-screen[data-i="4"] .t-limit-label{left: 42px; top: 190px; font-size: 14px; font-weight: 600;}
+.scene-screen[data-i="4"] .t-amount{left: 42px; top: 222px; font-size: 45px; font-weight: 800; letter-spacing: -0.02em;}
+.scene-screen[data-i="4"] .bar-track{left: 42px; top: 289px; width: 328px; height: 8px; border-radius: 4px; background: rgba(17,24,22,.15);}
+.scene-screen[data-i="4"] .bar-fill{left: 42px; top: 289px; width: 183.3px; height: 8px; border-radius: 4px; background: var(--ink);}
+.scene-screen[data-i="4"] .t-spent{left: 42px; top: 319px; font-size: 13px; font-weight: 600;}
+.scene-screen[data-i="4"] .t-left{right: 42px; top: 304px; font-size: 28px; font-weight: 800; letter-spacing: -0.01em;}
+.scene-screen[data-i="4"] .divider{left: 42px; top: 349.7px; width: 328px; height: 1px; background: var(--ink);}
+.scene-screen[data-i="4"] .t-carried{left: 42px; top: 363px; font-size: 13.5px; font-weight: 500;}
+.scene-screen[data-i="4"] .t-canspend{right: 42px; top: 363px; font-size: 14px; font-weight: 700;}
+.scene-screen[data-i="4"] .seg-dark{left: 22px; top: 406.3px; width: 182px; height: 44px; background: var(--ink); border-radius: 22px;
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700;}
+.scene-screen[data-i="4"] .seg-idle{left: 204px; top: 406.3px; width: 186px; height: 44px;
+    display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; font-weight: 600;}
+.scene-screen[data-i="4"] .card2{left: 16px; top: 470.3px; width: 380px; height: 182px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="4"] .card2 .sub{left: 34px; top: 488.3px; width: 344px; height: 92px; background: var(--subcard); border-radius: 16px;}
+.scene-screen[data-i="4"] .t-spent-label{left: 48px; top: 500px; font-size: 14px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="4"] .t-spent-big{left: 48px; top: 522px; font-size: 21px; font-weight: 800; letter-spacing: -0.01em;}
+.scene-screen[data-i="4"] .t-bank{left: 48px; top: 549px; font-size: 14px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="4"] .t-para{left: 35px; top: 589px; width: 352px; font-size: 16px; line-height: 22px; font-weight: 400; color: var(--muted);}
+.scene-screen[data-i="4"] .card3{left: 16px; top: 666.3px; width: 380px; height: 753px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="4"] .t-month{left: 34px; top: 687px; font-size: 18px; font-weight: 700;}
+.scene-screen[data-i="4"] .mini{width: 167px; height: 92px; background: var(--subcard); border-radius: 16px;}
+.scene-screen[data-i="4"] .mini .lbl{position: absolute; left: 14px; top: 13px; font-size: 15px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="4"] .mini .val{position: absolute; left: 14px; top: 34px; font-size: 23px; font-weight: 800; letter-spacing: -0.01em;}
+.scene-screen[data-i="4"] .mini .cap{position: absolute; left: 14px; top: 63px; font-size: 13.5px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="4"] .mini-l{left: 34px; top: 719.7px;}
+.scene-screen[data-i="4"] .mini-l .val{color: var(--green);}
+.scene-screen[data-i="4"] .mini-r{left: 211px; top: 719.7px;}
+.scene-screen[data-i="4"] .sub3{left: 34px; top: 821.7px; width: 344px; height: 92px; background: var(--subcard); border-radius: 16px;}
+.scene-screen[data-i="4"] .t-cap3{left: 49px; top: 881px; font-size: 15px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="4"] .dock{left: 16px; top: 825px; width: 380px; height: 62px; background: var(--ink); border-radius: 31px;}
+.scene-screen[data-i="4"] .dock-btn{position: absolute; border: none; background: transparent; padding: 0; cursor: pointer;}
+.scene-screen[data-i="4"] .pill-today{left: 7px; top: 7px; width: 92.7px; height: 48px; background: var(--lime); border-radius: 24px;}
+.scene-screen[data-i="4"] .fab{left: 158.5px; top: -17.5px; width: 63px; height: 63px; border-radius: 50%;
+    background: var(--lime); box-shadow: 0 0 0 5px var(--bg);
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="4"] .fab-badge{position: absolute; left: 207px; top: -23px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 0 0 2px var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--lime); font-size: 11px; font-weight: 800;}
+.scene-screen[data-i="4"] .home-ind{left: 152px; top: 903px; width: 108px; height: 4px; border-radius: 2px; background: var(--ink);}
+.scene-screen[data-i="4"] .app412{position:absolute;left:0;top:0;width:412px;height:917px;overflow:hidden;background:#F2F4F3;color:#111816;border-radius:0;box-shadow:none;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;}
+.scene-screen[data-i="5"]{--bg: #F2F4F3; --ink: #111816; --muted: #55615D; --green: #0B6B4F;
+    --lime: #C9F26B; --subcard: #E9EEEC; --track: #DCE3E0;}
+.scene-screen[data-i="5"] *{box-sizing: border-box; margin: 0; padding: 0;}
+.scene-screen[data-i="5"] .vec{position: absolute; display: block; overflow: visible;}
+.scene-screen[data-i="5"] .abs{position: absolute;}
+.scene-screen[data-i="5"] .t-clock{left: 24px; top: 8px; font-size: 15px; font-weight: 700;}
+.scene-screen[data-i="5"] .t-kicker{left: 20px; top: 39px; font-size: 12.5px; font-weight: 600; color: var(--muted);}
+.scene-screen[data-i="5"] .t-title{left: 21px; top: 58px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="5"] .gear-btn{position: absolute; left: 348px; top: 42px; width: 44px; height: 44px;
+    border: none; border-radius: 50%; background: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="5"] .card1{left: 16px; top: 108px; width: 380px; height: 205px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="5"] .t-reviewed{left: 34.9px; top: 130px; font-size: 17px; font-weight: 700;}
+.scene-screen[data-i="5"] .t-lookfor{left: 35px; top: 161.5px; font-size: 14px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="5"] .date-pill{position: absolute; left: 18.5px; top: 79.5px; width: 343px; height: 49px;
+    background: #fff; border: 1px solid var(--track); border-radius: 23.5px;}
+.scene-screen[data-i="5"] .t-date{position: absolute; left: 149.9px; top: 17.3px; font-size: 16px; font-weight: 600;}
+.scene-screen[data-i="5"] .btn-checknow{position: absolute; left: 18px; top: 139px; width: 167px; height: 48px;
+    background: var(--ink); border: none; border-radius: 24px; cursor: pointer;
+    color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;}
+.scene-screen[data-i="5"] .btn-ignoreall{position: absolute; left: 195px; top: 139px; width: 167px; height: 48px;
+    background: var(--subcard); border: none; border-radius: 24px; cursor: pointer;
+    color: var(--ink); font-size: 15px; font-weight: 600; font-family: inherit;}
+.scene-screen[data-i="5"] .card2{left: 16px; top: 327px; width: 380px; height: 602px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="5"] .chip-sms{position: absolute; left: 18px; top: 18px; width: 77px; height: 24.3px;
+    background: var(--subcard); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--ink);}
+.scene-screen[data-i="5"] .t-moneyout{left: 19.1px; top: 60px; font-size: 15px; font-weight: 600;}
+.scene-screen[data-i="5"] .t-amount{right: 19.8px; top: 55.5px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="5"] .t-sender{left: 18.1px; top: 79px; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="5"] .t-name{left: 18.9px; top: 103px; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="5"] .name-input{position: absolute; left: 18.5px; top: 121px; width: 343px; height: 41px;
+    background: #fff; border: 1px solid var(--track); border-radius: 20.5px;
+    display: flex; align-items: center;}
+.scene-screen[data-i="5"] .name-input span{margin-left: 14.7px; font-size: 15px; font-weight: 600; letter-spacing: 0.01em;}
+.scene-screen[data-i="5"] .t-addas{left: 18.3px; top: 172px; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="5"] .type-row{position: absolute; left: 18px; top: 193px; width: 344px; height: 40px;
+    background: var(--subcard); border-radius: 20px;}
+.scene-screen[data-i="5"] .type-chip{position: absolute; top: 0; height: 40px; border: none; border-radius: 20px;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;}
+.scene-screen[data-i="5"] .type-chip.sel{background: var(--ink); color: #fff;}
+.scene-screen[data-i="5"] .t-account{left: 18.3px; top: 243px; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="5"] .acct{position: absolute; height: 32px; border: none; border-radius: 16px;
+    background: var(--subcard); color: var(--ink); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="5"] .acct.sel{background: var(--ink); color: #fff; font-weight: 600;}
+.scene-screen[data-i="5"] .t-category{left: 18.4px; top: 344px; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="5"] .cat{position: absolute; top: 365px; height: 32px; border: none; border-radius: 16px;
+    background: var(--subcard); color: var(--ink); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="5"] .cat.sel{background: var(--ink); color: #fff; font-weight: 600;}
+.scene-screen[data-i="5"] .cat-new{position: absolute; top: 366px; height: 31px; background: transparent;
+    border: 1.5px dashed var(--green); border-radius: 15.5px; color: var(--green);
+    font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="5"] .t-note{left: 18.5px; top: 406px; width: 330px; z-index: 2; font-size: 13px; font-weight: 500; color: var(--muted); line-height: 18px;}
+.scene-screen[data-i="5"] .btn-ignore{position: absolute; left: 18px; top: 446px; width: 124.7px; height: 41px;
+    background: var(--subcard); border: none; border-radius: 20.5px; cursor: pointer;
+    color: var(--ink); font-size: 14px; font-weight: 600; font-family: inherit;}
+.scene-screen[data-i="5"] .btn-addexpense{position: absolute; left: 152.7px; top: 446px; width: 209.3px; height: 41px;
+    background: var(--ink); border: none; border-radius: 20.5px; cursor: pointer;
+    color: #fff; font-size: 14px; font-weight: 600; font-family: inherit;}
+.scene-screen[data-i="5"] .dock{left: 16px; top: 825px; width: 380px; height: 62px; background: var(--ink); border-radius: 31px;}
+.scene-screen[data-i="5"] .dock-btn{position: absolute; border: none; background: transparent; padding: 0; cursor: pointer;}
+.scene-screen[data-i="5"] .fab{left: 158.5px; top: -17.5px; width: 63px; height: 63px; border-radius: 50%;
+    background: var(--lime); box-shadow: 0 0 0 5px var(--bg);
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="5"] .fab-badge{position: absolute; left: 207px; top: -23px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 0 0 2px var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--lime); font-size: 11px; font-weight: 800;}
+.scene-screen[data-i="5"] .home-ind{left: 152px; top: 903px; width: 108px; height: 4px; border-radius: 2px; background: var(--ink);}
+.scene-screen[data-i="5"] .app412{position:absolute;left:0;top:0;width:412px;height:917px;overflow:hidden;background:#F2F4F3;color:#111816;border-radius:0;box-shadow:none;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;}
+.scene-screen[data-i="6"]{--bg: #F2F4F3; --ink: #111816; --muted: #55615D; --green: #0B6B4F;
+    --lime: #C9F26B; --subcard: #E9EEEC;}
+.scene-screen[data-i="6"] *{box-sizing: border-box; margin: 0; padding: 0;}
+.scene-screen[data-i="6"] .vec{position: absolute; display: block; overflow: visible;}
+.scene-screen[data-i="6"] .abs{position: absolute;}
+.scene-screen[data-i="6"] .t-clock{left: 24px; top: 8px; font-size: 15px; font-weight: 700;}
+.scene-screen[data-i="6"] .t-kicker{left: 20px; top: 39px; font-size: 12.5px; font-weight: 600; color: var(--muted);}
+.scene-screen[data-i="6"] .t-title{left: 20px; top: 60px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="6"] .t-subtitle{left: 16px; top: 109px; font-size: 16px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="6"] .gear-btn{position: absolute; left: 348px; top: 42px; width: 44px; height: 44px;
+    border: none; border-radius: 50%; background: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="6"] .hero{left: 16px; top: 141px; width: 380px; height: 315.3px; background: #fff; border-radius: 30px;}
+.scene-screen[data-i="6"] .limecard{position: absolute; left: 6px; top: 6px; width: 368px; height: 253.3px;
+    background: var(--lime); border-radius: 24px; overflow: hidden;}
+.scene-screen[data-i="6"] .t-limit{left: 20.1px; top: 43.6px; font-size: 15px; font-weight: 600;}
+.scene-screen[data-i="6"] .t-big{left: 23.1px; top: 80px; font-size: 50px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;}
+.scene-screen[data-i="6"] .bar{left: 20px; top: 142px; width: 328px; height: 8px; border-radius: 12px; background: rgba(17,24,22,0.15);}
+.scene-screen[data-i="6"] .bar-tick{left: 20px; top: 142px; width: 1.3px; height: 8px; border-radius: 1px; background: var(--ink);}
+.scene-screen[data-i="6"] .t-spent{left: 20.5px; top: 172.4px; font-size: 14px; font-weight: 600;}
+.scene-screen[data-i="6"] .t-left{right: 21.4px; top: 168.5px; font-size: 23px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="6"] .divider{left: 20px; top: 202.7px; width: 328px; height: 1px; background: var(--ink);}
+.scene-screen[data-i="6"] .t-carried{left: 20.8px; top: 218.2px; font-size: 14px; font-weight: 500;}
+.scene-screen[data-i="6"] .t-canspend{right: 20.9px; top: 218.2px; font-size: 14px; font-weight: 700;}
+.scene-screen[data-i="6"] .pill-normal{position: absolute; left: 6px; top: 259.3px; width: 182px; height: 44px;
+    background: var(--ink); border: none; border-radius: 22px;
+    color: #fff; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;}
+.scene-screen[data-i="6"] .pill-after{position: absolute; left: 188px; top: 259.3px; width: 186px; height: 44px;
+    background: transparent; border: none; border-radius: 22px;
+    color: var(--muted); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;}
+.scene-screen[data-i="6"] .spentcard{left: 16px; top: 470.3px; width: 380px; height: 182px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="6"] .subcard{left: 18px; top: 18px; width: 344px; height: 92px; background: var(--subcard); border-radius: 16px;}
+.scene-screen[data-i="6"] .t-spentlabel{left: 32.4px; top: 34.5px; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="6"] .t-spentamt{left: 33.5px; top: 55px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="6"] .t-spentbreak{left: 32.8px; top: 83.4px; font-size: 12px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="6"] .t-income{left: 18.9px; top: 124.8px; width: 326px; font-size: 14px; font-weight: 500; color: var(--muted); line-height: 20px;}
+.scene-screen[data-i="6"] .monthcard{left: 16px; top: 666.3px; width: 380px; height: 753px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="6"] .t-month{left: 19.2px; top: 22.2px; font-size: 18px; font-weight: 700;}
+.scene-screen[data-i="6"] .cell{position: absolute; width: 167px; height: 92px; background: var(--subcard); border-radius: 16px;}
+.scene-screen[data-i="6"] .cell-in{left: 18px; top: 53.4px;}
+.scene-screen[data-i="6"] .cell-out{left: 195px; top: 53.4px;}
+.scene-screen[data-i="6"] .cell-wide{left: 18px; top: 155.4px; width: 344px;}
+.scene-screen[data-i="6"] .c-label{font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="6"] .c-in-label{left: 14.8px; top: 16.6px;}
+.scene-screen[data-i="6"] .c-out-label{left: 14.8px; top: 16.7px;}
+.scene-screen[data-i="6"] .c-amount{font-size: 22px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="6"] .c-in-amt{left: 15.5px; top: 39.2px; color: var(--green);}
+.scene-screen[data-i="6"] .c-out-amt{left: 15.5px; top: 39.2px;}
+.scene-screen[data-i="6"] .c-caption{font-size: 11.5px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="6"] .c-in-cap{left: 14.9px; top: 65.4px;}
+.scene-screen[data-i="6"] .c-out-cap{left: 14.8px; top: 65.2px;}
+.scene-screen[data-i="6"] .c-wide-label{left: 14.8px; top: 16.6px;}
+.scene-screen[data-i="6"] .c-wide-amt{left: 15.5px; top: 39.2px;}
+.scene-screen[data-i="6"] .c-wide-cap{left: 14.9px; top: 65.2px; white-space: nowrap;}
+.scene-screen[data-i="6"] .dock{left: 16px; top: 825px; width: 380px; height: 62px; background: var(--ink); border-radius: 31px;}
+.scene-screen[data-i="6"] .dock-btn{position: absolute; border: none; background: transparent; padding: 0; cursor: pointer;}
+.scene-screen[data-i="6"] .pill-today{left: 7px; top: 7px; width: 92.7px; height: 48px; border-radius: 24px;
+    background: var(--lime); display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: inherit;}
+.scene-screen[data-i="6"] .pill-today-text{position: absolute; left: 41.8px; top: 18.2px; font-size: 13px; font-weight: 700;}
+.scene-screen[data-i="6"] .fab{left: 158.5px; top: -17.5px; width: 63px; height: 63px; border-radius: 50%;
+    background: var(--lime); box-shadow: 0 0 0 5px var(--bg);
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="6"] .fab-badge{position: absolute; left: 207px; top: -23px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 0 0 2px var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--lime); font-size: 11px; font-weight: 800;}
+.scene-screen[data-i="6"] .home-ind{left: 152px; top: 903px; width: 108px; height: 4px; border-radius: 2px; background: var(--ink);}
+.scene-screen[data-i="6"] .app412{position:absolute;left:0;top:0;width:412px;height:917px;overflow:hidden;background:#F2F4F3;color:#111816;border-radius:0;box-shadow:none;font-family:Inter,-apple-system,"Segoe UI",system-ui,sans-serif;}
+.scene-screen[data-i="3"] .dock{position: absolute; left: 16px; top: 825px; width: 380px; height: 62px; background: var(--ink); border-radius: 31px; z-index: 5;}
+.scene-screen[data-i="3"] .dock-btn{position: absolute; border: none; background: transparent; padding: 0; cursor: pointer;}
+.scene-screen[data-i="3"] .vec{position: absolute; display: block; overflow: visible;}
+.scene-screen[data-i="3"] .pill-today{left: 7px; top: 7px; width: 92.7px; height: 48px; background: var(--lime); border-radius: 24px;}
+.scene-screen[data-i="3"] .fab{left: 158.5px; top: -17.5px; width: 63px; height: 63px; border-radius: 50%;
+    background: var(--lime); box-shadow: 0 0 0 5px #ECE5DA;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="3"] .fab-badge{position: absolute; left: 207px; top: -23px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 0 0 2px #ECE5DA;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--lime); font-size: 11px; font-weight: 800;}
+.scene-screen[data-i="3"] .home-ind{position: absolute; left: 152px; top: 903px; width: 108px; height: 4px; border-radius: 2px; background: var(--ink);}
+.scene-screen[data-i="9"] {--bg:#F2F4F3; --ink:#111816; --muted:#55615D; --green:#0B6B4F; --lime:#C9F26B; --subcard:#E9EEEC; --amber-bg:#FFF1D6; --amber-ink:#8A5A00; --mint:#DDF1E8;}
+.scene-screen[data-i="9"] *{box-sizing:border-box;margin:0;padding:0}
+.scene-screen[data-i="9"] .vec{position: absolute; display: block; overflow: visible;}
+.scene-screen[data-i="9"] .abs{position: absolute;}
+.scene-screen[data-i="9"] /* status bar */
+  .t-clock{left: 24px; top: 8px; font-size: 15px; font-weight: 700;}
+.scene-screen[data-i="9"] /* header */
+  .t-kicker{left: 20px; top: 39px; font-size: 12.5px; font-weight: 600; color: var(--muted);}
+.scene-screen[data-i="9"] .t-title{left: 21px; top: 59px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em;}
+.scene-screen[data-i="9"] .pill-review{left: 227.3px; top: 47.8px; width: 112.7px; height: 32.3px;
+    background: var(--amber-bg); border-radius: 16.15px;
+    display: flex; align-items: center; padding-left: 12px; gap: 6.5px;}
+.scene-screen[data-i="9"] .pill-review .dot{width: 7px; height: 7px; border-radius: 50%; background: var(--amber-ink); flex: none;}
+.scene-screen[data-i="9"] .pill-review .txt{font-size: 13px; font-weight: 700; color: var(--amber-ink); white-space: nowrap;}
+.scene-screen[data-i="9"] .gear-btn{position: absolute; left: 348px; top: 42px; width: 44px; height: 44px;
+    border: none; border-radius: 50%; background: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="9"] /* month nav */
+  .nav-btn{position: absolute; width: 44px; height: 44px; border: none; border-radius: 50%;
+    background: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="9"] .nav-prev{left: 16px; top: 106px;}
+.scene-screen[data-i="9"] .nav-next{left: 352px; top: 106px;}
+.scene-screen[data-i="9"] .t-month{left: 0; right: 0; top: 108px; text-align: center; font-size: 21px; font-weight: 700;}
+.scene-screen[data-i="9"] .t-thismonth{left: 0; right: 0; top: 134px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="9"] /* segmented card */
+  .seg-card{left: 16px; top: 164px; width: 380px; height: 95.3px; background: var(--subcard); border-radius: 24px;}
+.scene-screen[data-i="9"] .seg-active{left: 20px; top: 168px; width: 186px; height: 43.7px; background: var(--ink); border-radius: 21.85px;
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 700;}
+.scene-screen[data-i="9"] .seg-idle{position: absolute; color: var(--muted); font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="9"] .seg-reports{left: 206px; top: 168px; width: 186px; height: 43.7px;}
+.scene-screen[data-i="9"] .seg-entries{left: 20px; top: 211.7px; width: 186px; height: 43.7px;}
+.scene-screen[data-i="9"] .seg-statements{left: 206px; top: 211.7px; width: 186px; height: 43.7px;}
+.scene-screen[data-i="9"] /* spent card */
+  .card-spent{left: 16px; top: 273.3px; width: 380px; height: 121px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="9"] .t-spent-label{left: 34.5px; top: 291.5px; font-size: 15px; font-weight: 600;}
+.scene-screen[data-i="9"] .pill-left{position: absolute; left: 319.7px; top: 304.8px; width: 58.3px; height: 26.3px;
+    background: var(--mint); border-radius: 13.15px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--green); white-space: nowrap;}
+.scene-screen[data-i="9"] .t-zero{left: 35.8px; top: 311.5px; font-size: 27px; font-weight: 800; letter-spacing: -0.01em;}
+.scene-screen[data-i="9"] .t-last7{left: 35px; top: 359.5px; font-size: 14px; font-weight: 500; color: var(--muted);}
+.scene-screen[data-i="9"] /* day by day card */
+  .card-day{left: 16px; top: 408.3px; width: 380px; height: 125.3px; background: #fff; border-radius: 24px;}
+.scene-screen[data-i="9"] .t-daybyday{left: 35.2px; top: 427px; font-size: 18px; font-weight: 700;}
+.scene-screen[data-i="9"] .t-para{left: 34.1px; top: 462.5px; width: 356px; font-size: 14px; line-height: 19.5px; letter-spacing: -0.005em; font-weight: 400; color: var(--muted);}
+.scene-screen[data-i="9"] /* dock */
+  .dock{left: 16px; top: 825px; width: 380px; height: 62px; background: var(--ink); border-radius: 31px;}
+.scene-screen[data-i="9"] .dock-btn{position: absolute; border: none; background: transparent; padding: 0; cursor: pointer;}
+.scene-screen[data-i="9"] .fab{left: 158.5px; top: -17.5px; width: 63px; height: 63px; border-radius: 50%;
+    background: var(--lime); box-shadow: 0 0 0 5px var(--bg);
+    display: flex; align-items: center; justify-content: center;}
+.scene-screen[data-i="9"] .fab-badge{position: absolute; left: 207px; top: -23px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 0 0 2px var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--lime); font-size: 11px; font-weight: 800;}
+.scene-screen[data-i="9"] .pill-ledger{left: 230px; top: 7px; width: 92.7px; height: 48px; background: var(--lime); border-radius: 24px;}
+.scene-screen[data-i="9"] .pill-ledger .lbl{position: absolute; left: 39.4px; top: 16px; font-size: 14px; font-weight: 700; color: var(--ink);}
+.scene-screen[data-i="9"] .home-ind{left: 152px; top: 903px; width: 108px; height: 4px; border-radius: 2px; background: var(--ink);}
+.scene-screen[data-i] .st-real{background:#F2F4F3}
+.scene-screen .app412 .abs,.scene-screen .app412 .vec{position:absolute}
+.scene-screen .app412 button{font-family:inherit}
 </style>
 </head>
 <body>
-<header class="bar"><a class="logo" href="#top"><img src="assets/ruppy-app-icon.png" alt=""><b>Ruppy</b></a><nav class="nav" aria-label="Site"><a href="#how">How it works</a><a href="#why">Why Ruppy</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav><span class="soon">Coming soon to Google Play</span></header>
+<header class="bar"><a class="logo" href="#top"><img src="assets/ruppy-app-icon.png" alt=""><b>Ruppy</b></a><nav class="nav" aria-label="Site"><a href="#how">How it works</a><a href="#why">Why Ruppy</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav><a class="soon" href="https://play.google.com/store/apps/details?id=com.designabbey.ruppy" target="_blank" rel="noopener" aria-label="Early access on Google Play (opens in a new tab)">Early access on Google Play</a></header>
 
 <main id="top">
 <section class="opening">
-  <p class="eyebrow-line"><span class="v-fam">A month in one family's life</span><span class="v-solo">A month in one person's life</span></p>
   <fieldset class="mode"><legend class="sr">Whose month is it?</legend><label><input type="radio" name="mode" value="family" checked><span>My family</span></label><label><input type="radio" name="mode" value="solo"><span>Just me</span></label></fieldset>
-  <h1>This is <span class="v-fam"><span class="v-name">the </span><span class="v-you"></span></span><span class="v-solo"></span><label class="name-field"><input id="family" aria-label="Your name or family name" value="" placeholder="your" maxlength="18" autocomplete="off" spellcheck="false" aria-describedby="name-hint"><span class="hand-arrow"><svg viewBox="0 0 80 30" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 15 L60 15" stroke="#C9F26B" stroke-width="2" stroke-linecap="round"/><path d="M55 12 L60 15 L55 18" fill="none" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="arrow-text">Type your name / family name</span></span></label><span class="v-fam"> family's</span><span class="v-solo"><span class="v-name">'s</span><span class="v-you"></span></span> month.</h1>
+  <p class="eyebrow-line"><span class="v-fam">A month in one family's life</span><span class="v-solo">A month in one person's life</span></p>
+  <p class="byline">A story about budgeting, day by day</p>
+  <h1>This is <span class="v-fam"><span class="v-name">the </span><span class="v-you"></span></span><span class="v-solo"></span><label class="name-field"><input id="family" aria-label="Your name or family name" value="" placeholder="your" maxlength="18" autocomplete="off" spellcheck="false" aria-describedby="name-hint"><span class="hand-drawn-guide"><svg viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M175 30 C 165 25, 155 40, 140 35 C 125 30, 110 45, 95 40 C 80 35, 65 40, 50 35 C 35 30, 25 25, 15 30" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 22 L10 30 L15 38" fill="none" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="v-fam">Type your family name</span><span class="v-solo">Type your name</span></span></span></label><span class="v-fam"> family's</span><span class="v-solo"><span class="v-name">'s</span><span class="v-you"></span></span> month.</h1>
   <p class="name-hint" id="name-hint">Ruppy works for one person or a whole family. Pick one, type your name or your family name, and the story becomes yours. Leave it blank and the story speaks to you. Both choices stay only in this browser.</p>
   <div class="today-date" id="todayDate"></div>
-  <a class="scroll-cue" href="#story">Start on payday <span aria-hidden="true">↓</span></a>
-  <div class="hero-art" aria-hidden="true"><div class="hp hp1" data-speed=".04"><img src="assets/screens/ledger-30nov.png" alt=""></div><div class="hp hp2" data-speed=".08"><img src="assets/screens/review-teashop.png" alt=""></div><div class="hp hp3" data-speed=".14"><img src="assets/screens/today-3nov.png" alt=""></div><img class="pc pc1" data-speed="-.3" src="assets/ruppy-coin.png" alt=""><img class="pc pc2" data-speed="-.15" src="assets/ruppy-coin.png" alt=""><img class="pc pc3" data-speed="-.25" src="assets/ruppy-coin.png" alt=""></div>
+  <div class="cta-row">
+    <a class="scroll-cue" href="#story">Start on payday <span aria-hidden="true">↓</span></a>
+    <a class="play-early" href="https://play.google.com/store/apps/details?id=com.designabbey.ruppy" target="_blank" rel="noopener" aria-label="Get Ruppy on Google Play — now in early access (opens in a new tab)">
+      <img src="assets/google-play-badge.png" alt="" width="646" height="250">
+      <span class="pe-tag" aria-hidden="true">Now in early access</span>
+    </a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="hero-carousel" data-speed=".08" aria-hidden="true">
+      <div class="track">
+      <div class="face side left" data-scene="5" style="--s:.36;--tx:-176px;--ty:26px;--tilt:0deg"><div class="dev"><div class="scr"><div class="island"></div></div></div></div>
+      <div class="face mid" data-scene="4" style="--s:.46;--tx:0px;--ty:-8px"><div class="dev"><div class="scr"><div class="island"></div></div></div></div>
+      <div class="face side right" data-scene="9" style="--s:.36;--tx:176px;--ty:26px;--tilt:0deg"><div class="dev"><div class="scr"><div class="island"></div></div></div></div>
+      </div>
+    </div>
+    <img class="pc pc1" data-speed="-.3" src="assets/ruppy-coin.png" alt="">
+    <img class="pc pc2" data-speed="-.15" src="assets/ruppy-coin.png" alt="">
+    <img class="pc pc3" data-speed="-.25" src="assets/ruppy-coin.png" alt="">
+  </div>
 </section>
 
 <div class="story" id="story" style="--n:8">
@@ -143,29 +490,400 @@ header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1
     <div class="money"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path class="ml-ghost" d=""/><path class="ml-line" d=""/></svg>
       <div class="ml-dot"><i></i><span class="ml-val">₹0</span></div>
       <div class="ml-axis"><span>1 Nov</span><span>10</span><span>20</span><span>30 Nov</span></div></div>
-    <div class="phone"><div class="dev"><div class="scr"><div class="island"></div><div class="scene-screen" data-i="0"><div class="st st-splash"><img src="assets/ruppy-app-icon.png" alt=""><b>Ruppy</b><span>How much can we spend today?</span></div></div><div class="scene-screen" data-i="1"><div class="st st-lock"><div class="lk-time">9:41</div><div class="lk-date">Sunday, 1 November</div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 65,000.00 credited</b><span>to A/c XX1234 · Salary · Avl bal Rs 66,840</span></div></div></div></div><div class="scene-screen" data-i="2"><div class="st st-lock"><div class="lk-time">9:41</div><div class="lk-date">Sunday, 1 November</div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 18,000.00 debited</b><span>Rent · UPI</span></div></div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 7,000.00 debited</b><span>EMI · Home loan</span></div></div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 2,800.00 debited</b><span>School fee · UPI</span></div></div></div></div><div class="scene-screen" data-i="3"><div class="st st-chat"><span class="v-fam"><div class="ch-top"><b><span class="v-fam"><span class="v-name"><span class="fam">Holy</span></span><span class="v-you">Your</span></span><span class="v-solo"><span class="fam">Holy</span></span> family</b><small>3 members</small></div><p class="ch in"><small>Meera</small>Can we order dinner tonight? 🍕</p><p class="ch out">Let me check…</p><p class="ch in"><small>Rahul</small>Is there money left this month?</p></span><span class="v-solo"><div class="ch-top"><b>Friends</b><small>4 members</small></div><p class="ch in"><small>Anu</small>Dinner out tonight? 🍕</p><p class="ch out">Let me check…</p><p class="ch in"><small>Vivek</small>Splitting four ways, ₹600 each</p></span></div></div><div class="scene-screen" data-i="4"><div class="st st-img"><img src="assets/screens/today-3nov.png" alt=""></div></div><div class="scene-screen" data-i="5"><div class="st st-img"><img src="assets/screens/review-teashop.png" alt=""></div></div><div class="scene-screen" data-i="6"><div class="st st-img"><img src="assets/screens/today-11nov.png" alt=""></div></div><div class="scene-screen" data-i="7"><div class="st st-img"><img src="assets/screens/family-15nov.png" alt=""></div></div><div class="scene-screen" data-i="8"><div class="st st-img"><img src="assets/screens/ledger-30nov.png" alt=""></div></div></div></div></div>
+    <div class="phone phone-target"><div class="dev"><div class="scr"><div class="island"></div><div class="scene-screen" data-i="0"><div class="st st-splash"><img src="assets/ruppy-app-icon.png" alt=""><b>Ruppy</b><span>How much can we spend today?</span></div></div><div class="scene-screen" data-i="1"><div class="st st-lock"><div class="lk-time">9:41</div><div class="lk-date">Sunday, 1 November</div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 65,000.00 credited</b><span>to A/c XX1234 · Salary · Avl bal Rs 66,840</span></div></div></div></div><div class="scene-screen" data-i="2"><div class="st st-lock"><div class="lk-time">9:41</div><div class="lk-date">Sunday, 1 November</div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 18,000.00 debited</b><span>Rent · UPI</span></div></div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 7,000.00 debited</b><span>EMI · Home loan</span></div></div><div class="lk-note bank"><i>BK</i><div><small>Messages · BANK</small><b>Rs 2,800.00 debited</b><span>School fee · UPI</span></div></div></div></div><div class="scene-screen" data-i="3"><div class="st st-chat"><span class="v-fam"><div class="ch-top"><b><span class="v-fam"><span class="v-name"><span class="fam">Holy</span></span><span class="v-you">Your</span></span><span class="v-solo"><span class="fam">Holy</span></span> family</b><small>3 members</small></div><p class="ch in"><small>Meera</small>Can we order dinner tonight? 🍕</p><p class="ch out">Let me check…</p><p class="ch in"><small>Rahul</small>Is there money left this month?</p></span><span class="v-solo"><div class="ch-top"><b>Friends</b><small>4 members</small></div><p class="ch in"><small>Anu</small>Dinner out tonight? 🍕</p><p class="ch out">Let me check…</p><p class="ch in"><small>Vivek</small>Splitting four ways, ₹600 each</p></span><nav class="abs dock" aria-label="Bottom navigation">
+    <button class="dock-btn pill-today" aria-label="Today">
+      <svg class="vec" style="left:15.28px;top:15.21px;width:18.77px;height:16.81px" viewBox="114.84 2541.63 56.31 50.43" aria-hidden="true">
+      <path fill="#111816" d="M155.444 2541.79C157.625 2541.62 159.592 2542.21 161.344 2543.56C163.454 2545.24 164.544 2547.62 164.616 2550.72V2551.98L164.991 2552.11C167.601 2552.68 169.407 2554.18 170.408 2556.62C170.82 2557.46 171.052 2558.4 171.106 2559.46C171.142 2560.5 171.159 2564.66 171.159 2571.96C171.159 2580.75 171.115 2585.4 171.025 2585.9C170.274 2588.58 168.647 2590.43 166.144 2591.45C165.376 2591.77 164.178 2591.96 162.551 2592.02C160.924 2592.05 154.407 2592.07 143 2592.07C131.611 2592.07 125.094 2592.05 123.45 2592.02C121.823 2591.96 120.634 2591.77 119.883 2591.45C117.362 2590.43 115.726 2588.58 114.975 2585.9C114.886 2585.4 114.841 2580.06 114.841 2569.89C114.841 2559.7 114.921 2554.35 115.082 2553.85C115.851 2550.92 117.612 2548.95 120.365 2547.95C120.866 2547.77 126.775 2546.73 138.092 2544.82C149.41 2542.88 155.194 2541.87 155.444 2541.79ZM158.099 2546.18C157.419 2545.93 156.365 2545.9 154.934 2546.08C153.522 2546.24 148.122 2547.11 138.736 2548.7C127.508 2550.64 121.805 2551.68 121.626 2551.84L121.25 2551.98L121.76 2551.84C122.171 2551.84 128.706 2551.84 141.364 2551.84H160.486V2550.34C160.486 2549.41 160.361 2548.74 160.11 2548.33C159.681 2547.4 159.011 2546.68 158.099 2546.18ZM164.508 2556.13C164.079 2555.95 156.91 2555.86 143 2555.86H122.001L121.385 2556.13C120.044 2556.71 119.248 2557.66 118.998 2559C118.908 2559.59 118.864 2563.97 118.864 2572.14C118.864 2580.31 118.908 2584.61 118.998 2585.04C119.319 2586.29 120.151 2587.22 121.492 2587.81L122.135 2588.05H143H163.865L164.508 2587.81C165.921 2587.22 166.752 2586.25 167.003 2584.91C167.092 2584.5 167.137 2580.18 167.137 2571.96C167.137 2563.75 167.092 2559.43 167.003 2559C166.681 2557.59 165.849 2556.63 164.508 2556.13ZM156.195 2568.07C157.035 2567.82 157.92 2567.9 158.85 2568.31C160.352 2569.06 161.103 2570.28 161.103 2571.96C161.103 2572.96 160.772 2573.84 160.11 2574.61C159.181 2575.61 158.063 2576.07 156.758 2575.98C155.471 2575.89 154.443 2575.26 153.674 2574.1C153.263 2573.42 153.057 2572.58 153.057 2571.58C153.218 2569.74 154.264 2568.57 156.195 2568.07Z"/>
+      </svg>
+      <span style="position:absolute;left:41.8px;top:16px;font-size:14px;font-weight:700;color:var(--ink)">Today</span>
+    </button>
+    <button class="dock-btn" style="left:104px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Add payment"><svg class="vec" style="left:16.13px;top:24.25px;width:13.41px;height:13.43px" viewBox="408.39 2547.75 40.23 40.29" aria-hidden="true">
+      <path fill="#F2F4F3" d="M427.507 2548.19C427.918 2547.85 428.392 2547.75 428.929 2547.87C429.483 2548.02 429.93 2548.34 430.27 2548.84C430.27 2548.84 430.35 2548.96 430.511 2549.21V2557.5V2565.92H438.798H447.111L447.621 2566.19C448.283 2566.6 448.613 2567.18 448.613 2567.93C448.613 2568.68 448.283 2569.27 447.621 2569.7C447.621 2569.7 447.487 2569.78 447.219 2569.94H438.932H430.511V2578.37V2586.68L430.27 2587.05C429.84 2587.72 429.25 2588.05 428.5 2588.05C427.749 2588.05 427.159 2587.72 426.73 2587.05C426.73 2587.05 426.649 2586.93 426.488 2586.68V2578.37V2569.94H418.067H409.78L409.405 2569.7C408.725 2569.27 408.386 2568.68 408.386 2567.93C408.386 2567.18 408.681 2566.64 409.271 2566.3C409.271 2566.3 409.441 2566.17 409.78 2565.92H418.067H426.488V2557.5V2549.21L426.73 2548.84C426.908 2548.59 427.168 2548.37 427.507 2548.19Z"/>
+      </svg></button>
+    <button class="dock-btn fab" aria-label="Confirm today"><svg class="vec" style="left:18.70px;top:23.19px;width:25.68px;height:16.60px" viewBox="579.60 2492.07 77.04 49.80" aria-hidden="true">
+      <path fill="#111816" d="M636.358 2492.41C637.479 2492.07 638.394 2492.3 639.101 2493.1C640.003 2494 640.174 2494.97 639.613 2495.99C639.491 2496.33 635.541 2500.99 627.764 2509.96C619.987 2518.93 615.927 2523.59 615.586 2523.93C614.903 2524.39 614.135 2524.52 613.282 2524.3C612.429 2524.05 611.807 2523.59 611.417 2522.91C611.002 2522.22 611.027 2521.48 611.49 2520.68C611.612 2520.33 615.549 2515.68 623.302 2506.71C631.08 2497.73 635.139 2493.08 635.48 2492.74C635.724 2492.64 636.017 2492.53 636.358 2492.41ZM652.961 2492.41C654.229 2492.07 655.204 2492.35 655.887 2493.25C656.569 2494.27 656.63 2495.31 656.069 2496.36C655.826 2496.58 649.219 2504.08 636.248 2518.88C623.278 2533.68 616.744 2541.14 616.647 2541.26C615.939 2541.61 615.196 2541.65 614.416 2541.41C614.074 2541.31 611.015 2538.4 605.237 2532.67C599.458 2526.97 596.508 2523.94 596.386 2523.6C595.948 2522.8 595.948 2521.99 596.386 2521.19C596.85 2520.41 597.545 2519.9 598.471 2519.65C599.154 2519.65 599.836 2519.91 600.519 2520.42C601.202 2520.93 603.542 2523.25 607.54 2527.37L615.074 2534.76L615.586 2534.39C615.927 2534.05 622.071 2527.03 634.017 2513.32C645.964 2499.6 652.059 2492.69 652.303 2492.59C652.522 2492.47 652.742 2492.41 652.961 2492.41ZM581.137 2520.02C581.819 2519.65 582.563 2519.65 583.367 2520.02C583.709 2520.11 586.683 2522.94 592.291 2528.5C597.898 2534.04 600.872 2537.03 601.214 2537.5C601.774 2538.52 601.653 2539.55 600.848 2540.57C600.043 2541.59 599.08 2541.87 597.959 2541.41C597.618 2541.31 594.558 2538.38 588.78 2532.6C583.002 2526.82 580.027 2523.8 579.857 2523.53C579.686 2523.24 579.601 2522.86 579.601 2522.39C579.601 2521.93 579.71 2521.53 579.93 2521.19C580.174 2520.63 580.576 2520.24 581.137 2520.02Z"/>
+      </svg></button>
+    <span class="fab-badge">9</span>
+    <button class="dock-btn" style="left:238px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Ledger"><svg class="vec" style="left:16.69px;top:22.22px;width:20.12px;height:17.49px" viewBox="812.07 2541.66 60.36 52.47" aria-hidden="true">
+      <path fill="#F2F4F3" d="M815.351 2541.92C815.762 2541.83 816.558 2541.78 817.738 2541.78C826.874 2542.04 833.578 2543.59 837.852 2546.45C838.513 2546.86 839.291 2547.49 840.185 2548.33C841.061 2549.17 841.624 2549.79 841.874 2550.21C842.125 2550.55 842.25 2550.72 842.25 2550.72C842.25 2550.72 842.375 2550.55 842.625 2550.21C842.876 2549.79 843.439 2549.17 844.315 2548.33C845.209 2547.49 845.986 2546.86 846.648 2546.45C850.081 2544.18 855.114 2542.71 861.747 2542.05C865.43 2541.71 867.852 2541.67 869.014 2541.92C870.105 2542.08 870.99 2542.63 871.67 2543.55C872.081 2544.06 872.313 2544.98 872.367 2546.32C872.403 2547.66 872.42 2553.52 872.42 2563.91C872.42 2574.05 872.403 2579.83 872.367 2581.26C872.313 2582.69 872.125 2583.66 871.804 2584.16C871.375 2584.75 870.847 2585.2 870.221 2585.53C869.596 2585.87 868.523 2586.04 867.003 2586.04C860.817 2586.04 855.713 2586.71 851.69 2588.05C849.008 2588.89 846.702 2590.35 844.771 2592.44C843.841 2593.29 843.233 2593.79 842.947 2593.95C842.643 2594.13 842.205 2594.13 841.633 2593.95C841.383 2593.88 840.748 2593.37 839.729 2592.44C838.316 2590.94 836.77 2589.77 835.089 2588.93C831.317 2587.18 825.783 2586.26 818.489 2586.17C816.147 2586.08 814.68 2585.87 814.09 2585.53C813.429 2585.11 812.928 2584.57 812.589 2583.89C812.338 2583.39 812.186 2582.39 812.133 2580.89C812.097 2579.38 812.079 2573.68 812.079 2563.78C812.079 2553.48 812.097 2547.66 812.133 2546.32C812.186 2544.98 812.419 2544.06 812.83 2543.55C813.509 2542.63 814.35 2542.08 815.351 2541.92ZM820.259 2545.94C819.079 2545.85 818.069 2545.81 817.228 2545.81H816.102V2563.91V2582.01H816.853C817.443 2582.1 818.176 2582.15 819.052 2582.15C819.928 2582.15 821.126 2582.19 822.646 2582.28C830.012 2582.78 835.545 2584.25 839.246 2586.68L840.238 2587.3V2571.71C840.238 2562.99 840.221 2558.08 840.185 2556.99C840.131 2555.9 839.899 2554.94 839.487 2554.12C838.897 2552.94 838.102 2551.89 837.101 2550.96C833.918 2548.11 828.304 2546.44 820.259 2545.94ZM868.398 2582.01V2563.91V2545.81H866.896C864.035 2545.9 861.184 2546.15 858.341 2546.56C851.386 2547.65 846.943 2550.17 845.012 2554.12C844.601 2554.94 844.368 2555.9 844.315 2556.99C844.279 2558.08 844.261 2562.99 844.261 2571.71C844.261 2571.71 844.261 2576.91 844.261 2587.3L845.28 2586.68C847.873 2585 851.136 2583.78 855.069 2583.03C858.591 2582.44 862.033 2582.15 865.394 2582.15C866.306 2582.15 867.057 2582.1 867.647 2582.01C867.647 2582.01 867.897 2582.01 868.398 2582.01Z"/>
+      </svg></button>
+    <button class="dock-btn" style="left:312px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Scan"><svg class="vec" style="left:16.83px;top:21.64px;width:18.84px;height:18.75px" viewBox="1034.49 2539.92 56.52 56.25" aria-hidden="true">
+      <path fill="#F2F4F3" d="M1037.35 2540.04C1037.6 2539.95 1041.08 2539.91 1047.79 2539.91H1057.84L1058.35 2540.15C1059.28 2540.58 1059.95 2541.21 1060.36 2542.05L1060.6 2542.8V2552.86V2562.92L1060.36 2563.53C1059.95 2564.46 1059.28 2565.13 1058.35 2565.55L1057.73 2565.79H1047.68H1037.62L1036.98 2565.55C1035.64 2564.96 1034.84 2563.91 1034.59 2562.41C1034.59 2561.98 1034.59 2558.81 1034.59 2552.91C1034.59 2547.01 1034.59 2543.81 1034.59 2543.29C1034.84 2541.7 1035.76 2540.61 1037.35 2540.04ZM1067.52 2539.91C1067.77 2539.91 1071.25 2539.91 1077.96 2539.91H1088.01L1088.66 2540.15C1089.91 2540.83 1090.66 2541.87 1090.91 2543.29C1090.91 2543.81 1090.91 2547.01 1090.91 2552.91C1090.91 2558.81 1090.91 2561.98 1090.91 2562.41C1090.66 2563.84 1089.91 2564.88 1088.66 2565.55L1087.91 2565.79H1077.85H1067.79L1067.15 2565.55C1066.24 2565.13 1065.57 2564.46 1065.14 2563.53L1064.9 2562.92V2552.86V2542.8L1065.14 2542.16C1065.3 2541.75 1065.51 2541.42 1065.78 2541.17C1066.28 2540.58 1066.86 2540.16 1067.52 2539.91ZM1056.72 2561.9V2552.86V2543.8H1047.68H1038.61V2552.86V2561.9H1047.68H1056.72ZM1086.89 2561.9V2552.86V2543.8H1077.85H1068.78V2552.86V2561.9H1077.85H1086.89ZM1043.15 2547.95C1043.22 2547.86 1044.73 2547.82 1047.68 2547.82H1052.18L1052.45 2548.19L1052.69 2548.46V2552.86V2557.26L1052.32 2557.5L1052.08 2557.88H1047.68C1044.73 2557.88 1043.22 2557.83 1043.15 2557.74C1042.81 2557.58 1042.64 2555.97 1042.64 2552.91C1042.64 2549.86 1042.81 2548.2 1043.15 2547.95ZM1072.81 2548.46L1073.05 2548.19L1073.32 2547.82H1077.71C1080.74 2547.82 1082.28 2547.86 1082.35 2547.95C1082.69 2548.2 1082.86 2549.86 1082.86 2552.91C1082.86 2555.97 1082.69 2557.58 1082.35 2557.74C1082.28 2557.83 1080.78 2557.88 1077.85 2557.88H1073.42L1073.18 2557.5L1072.81 2557.26V2552.86V2548.46ZM1037.49 2570.08C1037.74 2569.99 1041.17 2569.94 1047.79 2569.94L1057.73 2570.08L1058.35 2570.32C1059.28 2570.75 1059.95 2571.42 1060.36 2572.33L1060.6 2572.97V2583.03V2593.09L1060.36 2593.84C1059.86 2594.68 1059.24 2595.31 1058.49 2595.72C1057.81 2596.06 1054.03 2596.18 1047.17 2596.09H1037.86L1037.11 2595.85C1036.11 2595.35 1035.35 2594.59 1034.83 2593.57L1034.59 2592.82V2583.51C1034.5 2576.65 1034.63 2572.89 1034.97 2572.22C1035.47 2571.2 1036.31 2570.49 1037.49 2570.08ZM1064.76 2570.59L1065.14 2570.21L1065.38 2569.94H1068.78H1072.19L1072.43 2570.21L1072.81 2570.45V2573.97V2577.37L1072.43 2577.61L1072.19 2577.99H1068.78H1065.27L1065 2577.61L1064.76 2577.37V2573.97V2570.59ZM1084.87 2570.45L1085.25 2570.21C1085.41 2570.03 1086.3 2569.94 1087.91 2569.94C1089.5 2569.94 1090.37 2570.03 1090.53 2570.21C1090.87 2570.46 1091 2571.51 1090.91 2573.35V2575.36L1090.53 2575.74L1090.16 2575.98H1088.01C1086.51 2575.98 1085.67 2575.93 1085.49 2575.84C1085.08 2575.68 1084.87 2574.68 1084.87 2572.84V2570.45ZM1056.72 2592.07V2583.03V2573.97H1047.68H1038.61V2583.03V2592.07H1047.68H1056.72ZM1043.15 2578.12C1043.22 2578.03 1044.73 2577.99 1047.68 2577.99H1052.08L1052.32 2578.26L1052.69 2578.63V2583.03C1052.69 2585.96 1052.65 2587.47 1052.56 2587.54C1052.4 2587.88 1050.77 2588.05 1047.68 2588.05C1045 2588.05 1043.52 2588 1043.25 2587.91C1042.93 2587.84 1042.74 2587.57 1042.69 2587.11C1042.65 2586.64 1042.64 2585.28 1042.64 2583.03C1042.64 2579.92 1042.81 2578.28 1043.15 2578.12ZM1072.81 2578.63L1073.18 2578.26L1073.42 2577.99H1077.85C1080.78 2577.99 1082.28 2578.03 1082.35 2578.12C1082.69 2578.28 1082.86 2579.92 1082.86 2583.03C1082.86 2585.28 1082.85 2586.64 1082.81 2587.11C1082.76 2587.57 1082.57 2587.84 1082.25 2587.91C1082 2588 1080.53 2588.05 1077.85 2588.05C1074.74 2588.05 1073.1 2587.88 1072.94 2587.54C1072.85 2587.47 1072.81 2585.96 1072.81 2583.03V2578.63ZM1083.37 2588.18C1083.44 2588.09 1084.62 2588.05 1086.89 2588.05C1089.16 2588.05 1090.33 2588.09 1090.4 2588.18C1090.74 2588.43 1090.91 2589.73 1090.91 2592.07C1090.91 2594.09 1090.86 2595.23 1090.77 2595.48C1090.7 2595.8 1090.45 2595.98 1090.02 2596.04C1089.61 2596.07 1088.57 2596.09 1086.89 2596.09C1085.21 2596.09 1084.16 2596.07 1083.75 2596.04C1083.32 2595.98 1083.07 2595.8 1083 2595.48C1082.91 2595.23 1082.86 2594.09 1082.86 2592.07C1082.86 2589.73 1083.03 2588.43 1083.37 2588.18ZM1065.27 2590.19C1065.52 2590.1 1066.32 2590.06 1067.66 2590.06C1069.5 2590.06 1070.5 2590.23 1070.66 2590.57C1070.75 2590.82 1070.8 2591.69 1070.8 2593.2C1070.8 2593.2 1070.8 2593.91 1070.8 2595.34L1070.55 2595.72L1070.18 2596.09H1068.17C1066.4 2596.18 1065.39 2596.12 1065.14 2595.9C1064.89 2595.69 1064.76 2594.79 1064.76 2593.2C1064.76 2591.6 1064.81 2590.73 1064.9 2590.57C1064.97 2590.41 1065.09 2590.28 1065.27 2590.19Z"/>
+      </svg></button>
+  </nav><i class="abs home-ind"></i></div></div><div class="scene-screen" data-i="4"><div class="st st-real"><div class="app412">
+  <span class="abs t-clock">10:05</span>
+  <svg class="vec" style="left:339px;top:10px;width:14px;height:11px" viewBox="1017 30 42 33" aria-hidden="true">
+        <rect x="1017" y="54" width="6" height="9" rx="1" fill="#111816"/><rect x="1029" y="48" width="6" height="15" rx="1" fill="#111816"/><rect x="1041" y="39" width="6" height="24" rx="1" fill="#111816"/><rect x="1053" y="30" width="6" height="33" rx="1" fill="#111816"/></svg>
+  <svg class="vec" style="left:359.00px;top:11.50px;width:31.50px;height:9.90px" viewBox="1077.00 34.50 94.50 29.70" aria-hidden="true">
+      <path fill="none" stroke="#111816" stroke-width="4.8" stroke-linecap="round" d="M1077 43.5C1081.95 39.0724 1088.36 36.6246 1095 36.6246C1101.64 36.6246 1108.05 39.0724 1113 43.5M1084.5 51C1087.46 48.5616 1091.17 47.2279 1095 47.2279C1098.83 47.2279 1102.54 48.5616 1105.5 51"/>
+      <path fill="#111816" d="M1095 64.2C1097.32 64.2 1099.2 62.3196 1099.2 60C1099.2 57.6804 1097.32 55.8 1095 55.8C1092.68 55.8 1090.8 57.6804 1090.8 60C1090.8 62.3196 1092.68 64.2 1095 64.2Z"/>
+      <path fill="none" stroke="#111816" stroke-width="3" d="M1135.5 34.5H1159.5C1162.81 34.5 1165.5 37.1863 1165.5 40.5V55.5C1165.5 58.8137 1162.81 61.5 1159.5 61.5H1135.5C1132.19 61.5 1129.5 58.8137 1129.5 55.5V40.5C1129.5 37.1863 1132.19 34.5 1135.5 34.5Z"/>
+      <path fill="#111816" d="M1155 39H1137C1135.34 39 1134 40.3431 1134 42V54C1134 55.6569 1135.34 57 1137 57H1155C1156.66 57 1158 55.6569 1158 54V42C1158 40.3431 1156.66 39 1155 39Z"/>
+      <path fill="#111816" d="M1171.5 43.5H1167V52.5H1171.5V43.5Z"/>
+      </svg>
+
+  <span class="abs t-kicker">Family budget</span>
+  <span class="abs t-title">Today</span>
+  <button class="gear-btn" aria-label="Settings"><svg class="vec" style="left:13.07px;top:12.85px;width:17.86px;height:18.30px" viewBox="1083.21 164.55 53.58 54.90" aria-hidden="true">
+      <path fill="#111816" d="M1110 181.055C1113.01 181.055 1115.58 182.127 1117.73 184.272C1119.87 186.417 1120.94 188.993 1120.94 192C1120.94 195.007 1119.87 197.582 1117.73 199.727C1115.58 201.872 1113.01 202.945 1110 202.945C1106.99 202.945 1104.42 201.872 1102.27 199.727C1100.13 197.582 1099.05 195.007 1099.05 192C1099.05 188.993 1100.13 186.417 1102.27 184.272C1104.42 182.127 1106.99 181.055 1110 181.055ZM1110 186.445C1108.46 186.445 1107.15 186.986 1106.07 188.067C1104.99 189.149 1104.44 190.46 1104.44 192C1104.44 193.54 1104.99 194.851 1106.07 195.932C1107.15 197.014 1108.46 197.555 1110 197.555C1111.54 197.555 1112.85 197.014 1113.93 195.932C1115.01 194.851 1115.55 193.54 1115.55 192C1115.55 190.46 1115.01 189.149 1113.93 188.067C1112.85 186.986 1111.54 186.445 1110 186.445ZM1115.55 219.445H1104.44C1104.11 219.445 1103.82 219.344 1103.56 219.142C1103.31 218.922 1103.18 218.638 1103.18 218.29L1102.13 211.085C1100.59 210.48 1099.05 209.572 1097.49 208.362L1090.67 211.085C1090.32 211.25 1089.97 211.268 1089.62 211.14C1089.29 211.012 1089.08 210.819 1088.99 210.562L1083.43 201.02C1083.27 200.672 1083.21 200.351 1083.24 200.057C1083.3 199.764 1083.45 199.489 1083.71 199.232L1089.51 194.695L1089.37 192L1089.51 189.305L1083.71 184.795C1083.45 184.52 1083.3 184.236 1083.24 183.942C1083.21 183.649 1083.27 183.328 1083.43 182.98L1088.99 173.437C1089.08 173.181 1089.29 172.988 1089.62 172.86C1089.97 172.732 1090.32 172.75 1090.67 172.915L1097.49 175.637C1099.05 174.427 1100.59 173.52 1102.13 172.915L1103.18 165.71C1103.18 165.362 1103.31 165.077 1103.56 164.857C1103.82 164.656 1104.11 164.555 1104.44 164.555H1115.55C1115.88 164.555 1116.18 164.656 1116.43 164.857C1116.69 165.077 1116.82 165.362 1116.82 165.71L1117.86 172.915C1119.4 173.52 1120.95 174.427 1122.51 175.637L1129.33 172.915C1129.68 172.75 1130.03 172.732 1130.38 172.86C1130.71 172.988 1130.92 173.181 1131.01 173.437L1136.56 182.98C1136.73 183.328 1136.79 183.649 1136.76 183.942C1136.7 184.236 1136.55 184.52 1136.29 184.795L1130.49 189.305L1130.62 192L1130.49 194.695L1136.29 199.232C1136.55 199.489 1136.7 199.764 1136.76 200.057C1136.79 200.351 1136.73 200.672 1136.56 201.02L1131.01 210.562C1130.92 210.819 1130.71 211.012 1130.38 211.14C1130.03 211.268 1129.68 211.25 1129.33 211.085L1122.51 208.362C1120.95 209.572 1119.4 210.48 1117.86 211.085L1116.82 218.29C1116.82 218.638 1116.69 218.922 1116.43 219.142C1116.18 219.344 1115.88 219.445 1115.55 219.445ZM1112.06 169.945H1107.94L1106.92 177.177C1103.56 177.856 1100.77 179.487 1098.53 182.072L1091.96 179.24L1089.9 182.842L1095.7 187.105C1094.58 190.368 1094.58 193.632 1095.7 196.895L1089.9 201.295L1091.96 204.76L1098.67 201.927C1100.89 204.512 1103.64 206.144 1106.92 206.822L1107.94 214.055H1112.06L1113.11 206.822C1116.37 206.144 1119.12 204.512 1121.36 201.927L1128.04 204.76L1130.1 201.295L1124.3 197.032C1125.42 193.677 1125.42 190.368 1124.3 187.105L1130.1 182.842L1128.04 179.24L1121.47 182.072C1119.23 179.487 1116.44 177.856 1113.11 177.177L1112.06 169.945Z"/>
+      </svg></button>
+  <span class="abs t-date js-date-short">Tue, 3 Nov</span>
+
+  <div class="abs hero-card"></div>
+  <div class="abs hero-lime"></div>
+  <svg class="vec" style="left:297.76px;top:167.60px;width:67.20px;height:63.00px" viewBox="893.28 502.80 201.60 189.00" aria-hidden="true">
+      <path fill="#E2B740" d="M1024.32 578.4C1045.2 578.4 1062.12 561.476 1062.12 540.6C1062.12 519.724 1045.2 502.8 1024.32 502.8C1003.44 502.8 986.52 519.724 986.52 540.6C986.52 561.476 1003.44 578.4 1024.32 578.4Z"/>
+      <path fill="#D3A52E" d="M1024.32 565.8C1038.24 565.8 1049.52 554.518 1049.52 540.6C1049.52 526.682 1038.24 515.4 1024.32 515.4C1010.4 515.4 999.12 526.682 999.12 540.6C999.12 554.518 1010.4 565.8 1024.32 565.8Z"/>
+      <path fill="#F7F7F4" d="M1039.44 555.72H928.56C909.076 555.72 893.28 571.515 893.28 591V656.52C893.28 676.005 909.076 691.8 928.56 691.8H1039.44C1058.92 691.8 1074.72 676.005 1074.72 656.52V591C1074.72 571.515 1058.92 555.72 1039.44 555.72Z"/>
+      <path fill="white" stroke="#DCE3E0" stroke-width="3.78" d="M1069.68 596.04H1044.48C1030.56 596.04 1019.28 607.322 1019.28 621.24V626.28C1019.28 640.198 1030.56 651.48 1044.48 651.48H1069.68C1083.6 651.48 1094.88 640.198 1094.88 626.28V621.24C1094.88 607.322 1083.6 596.04 1069.68 596.04Z"/>
+      <path fill="#2E6B23" d="M1047 636.36C1053.96 636.36 1059.6 630.719 1059.6 623.76C1059.6 616.801 1053.96 611.16 1047 611.16C1040.04 611.16 1034.4 616.801 1034.4 623.76C1034.4 630.719 1040.04 636.36 1047 636.36Z"/>
+      <path fill="#111816" d="M926.04 624.768C930.772 624.768 934.608 620.932 934.608 616.2C934.608 611.468 930.772 607.632 926.04 607.632C921.308 607.632 917.472 611.468 917.472 616.2C917.472 620.932 921.308 624.768 926.04 624.768Z"/>
+      <path fill="#111816" d="M981.48 624.768C986.212 624.768 990.048 620.932 990.048 616.2C990.048 611.468 986.212 607.632 981.48 607.632C976.748 607.632 972.912 611.468 972.912 616.2C972.912 620.932 976.748 624.768 981.48 624.768Z"/>
+      <path fill="none" stroke="#111816" stroke-width="6.552" stroke-linecap="round" d="M910.92 591L933.6 598.56M996.6 591L973.92 598.56"/>
+      <path fill="none" stroke="#111816" stroke-width="7.056" stroke-linecap="round" d="M931.08 646.44C938.64 638.04 946.2 638.04 953.76 646.44C961.32 654.84 968.88 654.84 976.44 646.44"/>
+      </svg>
+  <span class="abs t-limit-label">Today&rsquo;s limit</span>
+  <span class="abs t-amount">&#8377;4,004.27</span>
+  <div class="abs bar-track"></div>
+  <div class="abs bar-fill"></div>
+  <span class="abs t-spent">Spent&nbsp;&#8377;2,237.19</span>
+  <span class="abs t-left">&#8377;1,767.08 left</span>
+  <div class="abs divider"></div>
+  <span class="abs t-carried">+ Carried over &#8377;8,610.47</span>
+  <span class="abs t-canspend">Can spend &#8377;12,614.74</span>
+
+  <div class="abs seg-dark">Normal</div>
+  <div class="abs seg-idle">After bills</div>
+
+  <div class="abs card2"></div>
+  <div class="abs sub"></div>
+  <span class="abs t-spent-label">Spent today</span>
+  <span class="abs t-spent-big">&#8377;2,237.19</span>
+  <span class="abs t-bank">bank &#8377;1,739.36 &middot; bills &#8377;497.83</span>
+  <p class="abs t-para">Income shared across 30 days. Today&rsquo;s part of the fixed bills counts as spending.</p>
+
+  <div class="abs card3"></div>
+  <span class="abs t-month js-month-year">November 2026</span>
+  <div class="abs mini mini-l"><span class="lbl">Money in</span><span class="val">&#8377;43,240</span><span class="cap">income this month</span></div>
+  <div class="abs mini mini-r"><span class="lbl">Money out</span><span class="val">&#8377;36,112</span><span class="cap">bank &#8377;36,112 &middot; card &#8377;0</span></div>
+  <div class="abs sub3"></div>
+  <span class="abs t-cap3">income left after bank spending</span>
+
+  <nav class="abs dock" aria-label="Bottom navigation">
+    <button class="dock-btn pill-today" aria-label="Today">
+      <svg class="vec" style="left:15.28px;top:15.21px;width:18.77px;height:16.81px" viewBox="114.84 2541.63 56.31 50.43" aria-hidden="true">
+      <path fill="#111816" d="M155.444 2541.79C157.625 2541.62 159.592 2542.21 161.344 2543.56C163.454 2545.24 164.544 2547.62 164.616 2550.72V2551.98L164.991 2552.11C167.601 2552.68 169.407 2554.18 170.408 2556.62C170.82 2557.46 171.052 2558.4 171.106 2559.46C171.142 2560.5 171.159 2564.66 171.159 2571.96C171.159 2580.75 171.115 2585.4 171.025 2585.9C170.274 2588.58 168.647 2590.43 166.144 2591.45C165.376 2591.77 164.178 2591.96 162.551 2592.02C160.924 2592.05 154.407 2592.07 143 2592.07C131.611 2592.07 125.094 2592.05 123.45 2592.02C121.823 2591.96 120.634 2591.77 119.883 2591.45C117.362 2590.43 115.726 2588.58 114.975 2585.9C114.886 2585.4 114.841 2580.06 114.841 2569.89C114.841 2559.7 114.921 2554.35 115.082 2553.85C115.851 2550.92 117.612 2548.95 120.365 2547.95C120.866 2547.77 126.775 2546.73 138.092 2544.82C149.41 2542.88 155.194 2541.87 155.444 2541.79ZM158.099 2546.18C157.419 2545.93 156.365 2545.9 154.934 2546.08C153.522 2546.24 148.122 2547.11 138.736 2548.7C127.508 2550.64 121.805 2551.68 121.626 2551.84L121.25 2551.98L121.76 2551.84C122.171 2551.84 128.706 2551.84 141.364 2551.84H160.486V2550.34C160.486 2549.41 160.361 2548.74 160.11 2548.33C159.681 2547.4 159.011 2546.68 158.099 2546.18ZM164.508 2556.13C164.079 2555.95 156.91 2555.86 143 2555.86H122.001L121.385 2556.13C120.044 2556.71 119.248 2557.66 118.998 2559C118.908 2559.59 118.864 2563.97 118.864 2572.14C118.864 2580.31 118.908 2584.61 118.998 2585.04C119.319 2586.29 120.151 2587.22 121.492 2587.81L122.135 2588.05H143H163.865L164.508 2587.81C165.921 2587.22 166.752 2586.25 167.003 2584.91C167.092 2584.5 167.137 2580.18 167.137 2571.96C167.137 2563.75 167.092 2559.43 167.003 2559C166.681 2557.59 165.849 2556.63 164.508 2556.13ZM156.195 2568.07C157.035 2567.82 157.92 2567.9 158.85 2568.31C160.352 2569.06 161.103 2570.28 161.103 2571.96C161.103 2572.96 160.772 2573.84 160.11 2574.61C159.181 2575.61 158.063 2576.07 156.758 2575.98C155.471 2575.89 154.443 2575.26 153.674 2574.1C153.263 2573.42 153.057 2572.58 153.057 2571.58C153.218 2569.74 154.264 2568.57 156.195 2568.07Z"/>
+      </svg>
+      <span style="position:absolute;left:41.8px;top:16px;font-size:14px;font-weight:700;color:var(--ink)">Today</span>
+    </button>
+    <button class="dock-btn" style="left:104px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Add payment"><svg class="vec" style="left:16.13px;top:24.25px;width:13.41px;height:13.43px" viewBox="408.39 2547.75 40.23 40.29" aria-hidden="true">
+      <path fill="#F2F4F3" d="M427.507 2548.19C427.918 2547.85 428.392 2547.75 428.929 2547.87C429.483 2548.02 429.93 2548.34 430.27 2548.84C430.27 2548.84 430.35 2548.96 430.511 2549.21V2557.5V2565.92H438.798H447.111L447.621 2566.19C448.283 2566.6 448.613 2567.18 448.613 2567.93C448.613 2568.68 448.283 2569.27 447.621 2569.7C447.621 2569.7 447.487 2569.78 447.219 2569.94H438.932H430.511V2578.37V2586.68L430.27 2587.05C429.84 2587.72 429.25 2588.05 428.5 2588.05C427.749 2588.05 427.159 2587.72 426.73 2587.05C426.73 2587.05 426.649 2586.93 426.488 2586.68V2578.37V2569.94H418.067H409.78L409.405 2569.7C408.725 2569.27 408.386 2568.68 408.386 2567.93C408.386 2567.18 408.681 2566.64 409.271 2566.3C409.271 2566.3 409.441 2566.17 409.78 2565.92H418.067H426.488V2557.5V2549.21L426.73 2548.84C426.908 2548.59 427.168 2548.37 427.507 2548.19Z"/>
+      </svg></button>
+    <button class="dock-btn fab" aria-label="Confirm today"><svg class="vec" style="left:18.70px;top:23.19px;width:25.68px;height:16.60px" viewBox="579.60 2492.07 77.04 49.80" aria-hidden="true">
+      <path fill="#111816" d="M636.358 2492.41C637.479 2492.07 638.394 2492.3 639.101 2493.1C640.003 2494 640.174 2494.97 639.613 2495.99C639.491 2496.33 635.541 2500.99 627.764 2509.96C619.987 2518.93 615.927 2523.59 615.586 2523.93C614.903 2524.39 614.135 2524.52 613.282 2524.3C612.429 2524.05 611.807 2523.59 611.417 2522.91C611.002 2522.22 611.027 2521.48 611.49 2520.68C611.612 2520.33 615.549 2515.68 623.302 2506.71C631.08 2497.73 635.139 2493.08 635.48 2492.74C635.724 2492.64 636.017 2492.53 636.358 2492.41ZM652.961 2492.41C654.229 2492.07 655.204 2492.35 655.887 2493.25C656.569 2494.27 656.63 2495.31 656.069 2496.36C655.826 2496.58 649.219 2504.08 636.248 2518.88C623.278 2533.68 616.744 2541.14 616.647 2541.26C615.939 2541.61 615.196 2541.65 614.416 2541.41C614.074 2541.31 611.015 2538.4 605.237 2532.67C599.458 2526.97 596.508 2523.94 596.386 2523.6C595.948 2522.8 595.948 2521.99 596.386 2521.19C596.85 2520.41 597.545 2519.9 598.471 2519.65C599.154 2519.65 599.836 2519.91 600.519 2520.42C601.202 2520.93 603.542 2523.25 607.54 2527.37L615.074 2534.76L615.586 2534.39C615.927 2534.05 622.071 2527.03 634.017 2513.32C645.964 2499.6 652.059 2492.69 652.303 2492.59C652.522 2492.47 652.742 2492.41 652.961 2492.41ZM581.137 2520.02C581.819 2519.65 582.563 2519.65 583.367 2520.02C583.709 2520.11 586.683 2522.94 592.291 2528.5C597.898 2534.04 600.872 2537.03 601.214 2537.5C601.774 2538.52 601.653 2539.55 600.848 2540.57C600.043 2541.59 599.08 2541.87 597.959 2541.41C597.618 2541.31 594.558 2538.38 588.78 2532.6C583.002 2526.82 580.027 2523.8 579.857 2523.53C579.686 2523.24 579.601 2522.86 579.601 2522.39C579.601 2521.93 579.71 2521.53 579.93 2521.19C580.174 2520.63 580.576 2520.24 581.137 2520.02Z"/>
+      </svg></button>
+    <span class="fab-badge">9</span>
+    <button class="dock-btn" style="left:238px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Ledger"><svg class="vec" style="left:16.69px;top:22.22px;width:20.12px;height:17.49px" viewBox="812.07 2541.66 60.36 52.47" aria-hidden="true">
+      <path fill="#F2F4F3" d="M815.351 2541.92C815.762 2541.83 816.558 2541.78 817.738 2541.78C826.874 2542.04 833.578 2543.59 837.852 2546.45C838.513 2546.86 839.291 2547.49 840.185 2548.33C841.061 2549.17 841.624 2549.79 841.874 2550.21C842.125 2550.55 842.25 2550.72 842.25 2550.72C842.25 2550.72 842.375 2550.55 842.625 2550.21C842.876 2549.79 843.439 2549.17 844.315 2548.33C845.209 2547.49 845.986 2546.86 846.648 2546.45C850.081 2544.18 855.114 2542.71 861.747 2542.05C865.43 2541.71 867.852 2541.67 869.014 2541.92C870.105 2542.08 870.99 2542.63 871.67 2543.55C872.081 2544.06 872.313 2544.98 872.367 2546.32C872.403 2547.66 872.42 2553.52 872.42 2563.91C872.42 2574.05 872.403 2579.83 872.367 2581.26C872.313 2582.69 872.125 2583.66 871.804 2584.16C871.375 2584.75 870.847 2585.2 870.221 2585.53C869.596 2585.87 868.523 2586.04 867.003 2586.04C860.817 2586.04 855.713 2586.71 851.69 2588.05C849.008 2588.89 846.702 2590.35 844.771 2592.44C843.841 2593.29 843.233 2593.79 842.947 2593.95C842.643 2594.13 842.205 2594.13 841.633 2593.95C841.383 2593.88 840.748 2593.37 839.729 2592.44C838.316 2590.94 836.77 2589.77 835.089 2588.93C831.317 2587.18 825.783 2586.26 818.489 2586.17C816.147 2586.08 814.68 2585.87 814.09 2585.53C813.429 2585.11 812.928 2584.57 812.589 2583.89C812.338 2583.39 812.186 2582.39 812.133 2580.89C812.097 2579.38 812.079 2573.68 812.079 2563.78C812.079 2553.48 812.097 2547.66 812.133 2546.32C812.186 2544.98 812.419 2544.06 812.83 2543.55C813.509 2542.63 814.35 2542.08 815.351 2541.92ZM820.259 2545.94C819.079 2545.85 818.069 2545.81 817.228 2545.81H816.102V2563.91V2582.01H816.853C817.443 2582.1 818.176 2582.15 819.052 2582.15C819.928 2582.15 821.126 2582.19 822.646 2582.28C830.012 2582.78 835.545 2584.25 839.246 2586.68L840.238 2587.3V2571.71C840.238 2562.99 840.221 2558.08 840.185 2556.99C840.131 2555.9 839.899 2554.94 839.487 2554.12C838.897 2552.94 838.102 2551.89 837.101 2550.96C833.918 2548.11 828.304 2546.44 820.259 2545.94ZM868.398 2582.01V2563.91V2545.81H866.896C864.035 2545.9 861.184 2546.15 858.341 2546.56C851.386 2547.65 846.943 2550.17 845.012 2554.12C844.601 2554.94 844.368 2555.9 844.315 2556.99C844.279 2558.08 844.261 2562.99 844.261 2571.71C844.261 2571.71 844.261 2576.91 844.261 2587.3L845.28 2586.68C847.873 2585 851.136 2583.78 855.069 2583.03C858.591 2582.44 862.033 2582.15 865.394 2582.15C866.306 2582.15 867.057 2582.1 867.647 2582.01C867.647 2582.01 867.897 2582.01 868.398 2582.01Z"/>
+      </svg></button>
+    <button class="dock-btn" style="left:312px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Scan"><svg class="vec" style="left:16.83px;top:21.64px;width:18.84px;height:18.75px" viewBox="1034.49 2539.92 56.52 56.25" aria-hidden="true">
+      <path fill="#F2F4F3" d="M1037.35 2540.04C1037.6 2539.95 1041.08 2539.91 1047.79 2539.91H1057.84L1058.35 2540.15C1059.28 2540.58 1059.95 2541.21 1060.36 2542.05L1060.6 2542.8V2552.86V2562.92L1060.36 2563.53C1059.95 2564.46 1059.28 2565.13 1058.35 2565.55L1057.73 2565.79H1047.68H1037.62L1036.98 2565.55C1035.64 2564.96 1034.84 2563.91 1034.59 2562.41C1034.59 2561.98 1034.59 2558.81 1034.59 2552.91C1034.59 2547.01 1034.59 2543.81 1034.59 2543.29C1034.84 2541.7 1035.76 2540.61 1037.35 2540.04ZM1067.52 2539.91C1067.77 2539.91 1071.25 2539.91 1077.96 2539.91H1088.01L1088.66 2540.15C1089.91 2540.83 1090.66 2541.87 1090.91 2543.29C1090.91 2543.81 1090.91 2547.01 1090.91 2552.91C1090.91 2558.81 1090.91 2561.98 1090.91 2562.41C1090.66 2563.84 1089.91 2564.88 1088.66 2565.55L1087.91 2565.79H1077.85H1067.79L1067.15 2565.55C1066.24 2565.13 1065.57 2564.46 1065.14 2563.53L1064.9 2562.92V2552.86V2542.8L1065.14 2542.16C1065.3 2541.75 1065.51 2541.42 1065.78 2541.17C1066.28 2540.58 1066.86 2540.16 1067.52 2539.91ZM1056.72 2561.9V2552.86V2543.8H1047.68H1038.61V2552.86V2561.9H1047.68H1056.72ZM1086.89 2561.9V2552.86V2543.8H1077.85H1068.78V2552.86V2561.9H1077.85H1086.89ZM1043.15 2547.95C1043.22 2547.86 1044.73 2547.82 1047.68 2547.82H1052.18L1052.45 2548.19L1052.69 2548.46V2552.86V2557.26L1052.32 2557.5L1052.08 2557.88H1047.68C1044.73 2557.88 1043.22 2557.83 1043.15 2557.74C1042.81 2557.58 1042.64 2555.97 1042.64 2552.91C1042.64 2549.86 1042.81 2548.2 1043.15 2547.95ZM1072.81 2548.46L1073.05 2548.19L1073.32 2547.82H1077.71C1080.74 2547.82 1082.28 2547.86 1082.35 2547.95C1082.69 2548.2 1082.86 2549.86 1082.86 2552.91C1082.86 2555.97 1082.69 2557.58 1082.35 2557.74C1082.28 2557.83 1080.78 2557.88 1077.85 2557.88H1073.42L1073.18 2557.5L1072.81 2557.26V2552.86V2548.46ZM1037.49 2570.08C1037.74 2569.99 1041.17 2569.94 1047.79 2569.94L1057.73 2570.08L1058.35 2570.32C1059.28 2570.75 1059.95 2571.42 1060.36 2572.33L1060.6 2572.97V2583.03V2593.09L1060.36 2593.84C1059.86 2594.68 1059.24 2595.31 1058.49 2595.72C1057.81 2596.06 1054.03 2596.18 1047.17 2596.09H1037.86L1037.11 2595.85C1036.11 2595.35 1035.35 2594.59 1034.83 2593.57L1034.59 2592.82V2583.51C1034.5 2576.65 1034.63 2572.89 1034.97 2572.22C1035.47 2571.2 1036.31 2570.49 1037.49 2570.08ZM1064.76 2570.59L1065.14 2570.21L1065.38 2569.94H1068.78H1072.19L1072.43 2570.21L1072.81 2570.45V2573.97V2577.37L1072.43 2577.61L1072.19 2577.99H1068.78H1065.27L1065 2577.61L1064.76 2577.37V2573.97V2570.59ZM1084.87 2570.45L1085.25 2570.21C1085.41 2570.03 1086.3 2569.94 1087.91 2569.94C1089.5 2569.94 1090.37 2570.03 1090.53 2570.21C1090.87 2570.46 1091 2571.51 1090.91 2573.35V2575.36L1090.53 2575.74L1090.16 2575.98H1088.01C1086.51 2575.98 1085.67 2575.93 1085.49 2575.84C1085.08 2575.68 1084.87 2574.68 1084.87 2572.84V2570.45ZM1056.72 2592.07V2583.03V2573.97H1047.68H1038.61V2583.03V2592.07H1047.68H1056.72ZM1043.15 2578.12C1043.22 2578.03 1044.73 2577.99 1047.68 2577.99H1052.08L1052.32 2578.26L1052.69 2578.63V2583.03C1052.69 2585.96 1052.65 2587.47 1052.56 2587.54C1052.4 2587.88 1050.77 2588.05 1047.68 2588.05C1045 2588.05 1043.52 2588 1043.25 2587.91C1042.93 2587.84 1042.74 2587.57 1042.69 2587.11C1042.65 2586.64 1042.64 2585.28 1042.64 2583.03C1042.64 2579.92 1042.81 2578.28 1043.15 2578.12ZM1072.81 2578.63L1073.18 2578.26L1073.42 2577.99H1077.85C1080.78 2577.99 1082.28 2578.03 1082.35 2578.12C1082.69 2578.28 1082.86 2579.92 1082.86 2583.03C1082.86 2585.28 1082.85 2586.64 1082.81 2587.11C1082.76 2587.57 1082.57 2587.84 1082.25 2587.91C1082 2588 1080.53 2588.05 1077.85 2588.05C1074.74 2588.05 1073.1 2587.88 1072.94 2587.54C1072.85 2587.47 1072.81 2585.96 1072.81 2583.03V2578.63ZM1083.37 2588.18C1083.44 2588.09 1084.62 2588.05 1086.89 2588.05C1089.16 2588.05 1090.33 2588.09 1090.4 2588.18C1090.74 2588.43 1090.91 2589.73 1090.91 2592.07C1090.91 2594.09 1090.86 2595.23 1090.77 2595.48C1090.7 2595.8 1090.45 2595.98 1090.02 2596.04C1089.61 2596.07 1088.57 2596.09 1086.89 2596.09C1085.21 2596.09 1084.16 2596.07 1083.75 2596.04C1083.32 2595.98 1083.07 2595.8 1083 2595.48C1082.91 2595.23 1082.86 2594.09 1082.86 2592.07C1082.86 2589.73 1083.03 2588.43 1083.37 2588.18ZM1065.27 2590.19C1065.52 2590.1 1066.32 2590.06 1067.66 2590.06C1069.5 2590.06 1070.5 2590.23 1070.66 2590.57C1070.75 2590.82 1070.8 2591.69 1070.8 2593.2C1070.8 2593.2 1070.8 2593.91 1070.8 2595.34L1070.55 2595.72L1070.18 2596.09H1068.17C1066.4 2596.18 1065.39 2596.12 1065.14 2595.9C1064.89 2595.69 1064.76 2594.79 1064.76 2593.2C1064.76 2591.6 1064.81 2590.73 1064.9 2590.57C1064.97 2590.41 1065.09 2590.28 1065.27 2590.19Z"/>
+      </svg></button>
+  </nav>
+  <div class="abs home-ind"></div>
+</div></div></div><div class="scene-screen" data-i="5"><div class="st st-real"><div class="app412">
+  <span class="abs t-clock">10:05</span>
+  <svg class="vec" style="left:339px;top:10px;width:14px;height:11px" viewBox="1017 30 42 33" aria-hidden="true">
+        <rect x="1017" y="54" width="6" height="9" rx="1" fill="#111816"/><rect x="1029" y="48" width="6" height="15" rx="1" fill="#111816"/><rect x="1041" y="39" width="6" height="24" rx="1" fill="#111816"/><rect x="1053" y="30" width="6" height="33" rx="1" fill="#111816"/></svg>
+  <svg class="vec" style="left:359.00px;top:11.50px;width:31.50px;height:9.90px" viewBox="1077.00 34.50 94.50 29.70" aria-hidden="true">
+      <path fill="none" stroke="#111816" stroke-width="4.8" stroke-linecap="round" d="M1077 43.4999C1081.95 39.0723 1088.36 36.6245 1095 36.6245C1101.64 36.6245 1108.05 39.0723 1113 43.4999M1084.5 50.9999C1087.46 48.5615 1091.17 47.2278 1095 47.2278C1098.83 47.2278 1102.54 48.5615 1105.5 50.9999"/>
+      <path fill="#111816" d="M1095 64.1998C1097.32 64.1998 1099.2 62.3194 1099.2 59.9998C1099.2 57.6802 1097.32 55.7998 1095 55.7998C1092.68 55.7998 1090.8 57.6802 1090.8 59.9998C1090.8 62.3194 1092.68 64.1998 1095 64.1998Z"/>
+      <path fill="none" stroke="#111816" stroke-width="3" d="M1135.5 34.5H1159.5C1162.81 34.5 1165.5 37.1863 1165.5 40.5V55.5C1165.5 58.8137 1162.81 61.5 1159.5 61.5H1135.5C1132.19 61.5 1129.5 58.8137 1129.5 55.5V40.5C1129.5 37.1863 1132.19 34.5 1135.5 34.5Z"/>
+      <path fill="#111816" d="M1155 39H1137C1135.34 39 1134 40.3431 1134 42V54C1134 55.6569 1135.34 57 1137 57H1155C1156.66 57 1158 55.6569 1158 54V42C1158 40.3431 1156.66 39 1155 39Z"/>
+      <path fill="#111816" d="M1171.5 43.5H1167V52.5H1171.5V43.5Z"/>
+      </svg>
+
+  <span class="abs t-kicker">Family budget</span>
+  <span class="abs t-title">Review</span>
+  <button class="gear-btn" aria-label="Settings"><svg class="vec" style="left:13.07px;top:12.85px;width:17.86px;height:18.30px" viewBox="1083.21 164.56 53.59 54.89" aria-hidden="true">
+      <path fill="#111816" d="M1110 181.055C1113.01 181.055 1115.58 182.128 1117.73 184.273C1119.87 186.418 1120.95 188.994 1120.95 192C1120.95 195.007 1119.87 197.583 1117.73 199.728C1115.58 201.873 1113.01 202.945 1110 202.945C1107 202.945 1104.42 201.873 1102.27 199.728C1100.13 197.583 1099.06 195.007 1099.06 192C1099.06 188.994 1100.13 186.418 1102.27 184.273C1104.42 182.128 1107 181.055 1110 181.055ZM1110 186.445C1108.46 186.445 1107.15 186.986 1106.07 188.068C1104.99 189.149 1104.45 190.46 1104.45 192C1104.45 193.54 1104.99 194.851 1106.07 195.933C1107.15 197.014 1108.46 197.555 1110 197.555C1111.54 197.555 1112.85 197.014 1113.93 195.933C1115.02 194.851 1115.56 193.54 1115.56 192C1115.56 190.46 1115.02 189.149 1113.93 188.068C1112.85 186.986 1111.54 186.445 1110 186.445ZM1115.56 219.445H1104.45C1104.12 219.445 1103.82 219.344 1103.57 219.143C1103.31 218.923 1103.18 218.639 1103.18 218.29L1102.14 211.085C1100.6 210.48 1099.05 209.573 1097.49 208.363L1090.67 211.085C1090.32 211.25 1089.97 211.269 1089.62 211.14C1089.29 211.012 1089.08 210.819 1088.99 210.563L1083.44 201.02C1083.27 200.672 1083.21 200.351 1083.24 200.058C1083.3 199.764 1083.46 199.489 1083.71 199.233L1089.51 194.695L1089.38 192L1089.51 189.305L1083.71 184.795C1083.46 184.52 1083.3 184.236 1083.24 183.943C1083.21 183.649 1083.27 183.329 1083.44 182.98L1088.99 173.438C1089.08 173.181 1089.29 172.989 1089.62 172.86C1089.97 172.732 1090.32 172.75 1090.67 172.915L1097.49 175.638C1099.05 174.428 1100.6 173.52 1102.14 172.915L1103.18 165.71C1103.18 165.362 1103.31 165.078 1103.57 164.858C1103.82 164.656 1104.12 164.555 1104.45 164.555H1115.56C1115.89 164.555 1116.18 164.656 1116.44 164.858C1116.69 165.078 1116.82 165.362 1116.82 165.71L1117.87 172.915C1119.41 173.52 1120.96 174.428 1122.51 175.638L1129.33 172.915C1129.68 172.75 1130.03 172.732 1130.38 172.86C1130.71 172.989 1130.92 173.181 1131.01 173.438L1136.57 182.98C1136.73 183.329 1136.8 183.649 1136.76 183.943C1136.7 184.236 1136.55 184.52 1136.29 184.795L1130.49 189.305L1130.63 192L1130.49 194.695L1136.29 199.233C1136.55 199.489 1136.7 199.764 1136.76 200.058C1136.8 200.351 1136.73 200.672 1136.57 201.02L1131.01 210.563C1130.92 210.819 1130.71 211.012 1130.38 211.14C1130.03 211.269 1129.68 211.25 1129.33 211.085L1122.51 208.363C1120.96 209.573 1119.41 210.48 1117.87 211.085L1116.82 218.29C1116.82 218.639 1116.69 218.923 1116.44 219.143C1116.18 219.344 1115.89 219.445 1115.56 219.445ZM1112.06 169.945H1107.94L1106.92 177.178C1103.57 177.856 1100.77 179.488 1098.53 182.073L1091.96 179.24L1089.9 182.843L1095.7 187.105C1094.58 190.369 1094.58 193.632 1095.7 196.895L1089.9 201.295L1091.96 204.76L1098.67 201.928C1100.89 204.513 1103.64 206.144 1106.92 206.823L1107.94 214.055H1112.06L1113.11 206.823C1116.37 206.144 1119.12 204.513 1121.36 201.928L1128.04 204.76L1130.1 201.295L1124.3 197.033C1125.42 193.678 1125.42 190.369 1124.3 187.105L1130.1 182.843L1128.04 179.24L1121.47 182.073C1119.23 179.488 1116.45 177.856 1113.11 177.178L1112.06 169.945Z"/>
+      </svg></button>
+
+  <div class="abs card1">
+    <span class="abs t-reviewed" style="left:18.9px;top:22px">2 to review</span>
+    <span class="abs t-lookfor" style="left:19px;top:53.5px">Look for payments from</span>
+    <div class="abs date-pill">
+      <svg class="vec" style="left:22.52px;top:18.50px;width:7.40px;height:12.00px" viewBox="171.06 618.00 22.20 36.00" aria-hidden="true">
+      <path fill="#0B6B4F" d="M189.059 654L193.259 649.77L179.489 636L193.259 622.23L189.059 618L171.059 636L189.059 654Z"/>
+      </svg>
+      <svg class="vec" style="left:123.83px;top:15.32px;width:15.00px;height:16.68px" viewBox="475.00 608.45 45.00 50.05" aria-hidden="true">
+      <path fill="#0B6B4F" d="M484.95 638.45V633.55H490V638.45H484.95ZM520 618.55V653.45C520 654.867 519.508 656.059 518.525 657.025C517.558 658.009 516.367 658.5 514.95 658.5H480.05C478.633 658.5 477.442 658.009 476.475 657.025C475.492 656.059 475 654.867 475 653.45V618.55C475 617.134 475.492 615.942 476.475 614.975C477.442 613.992 478.633 613.5 480.05 613.5H482.5V608.45H487.55V613.5H507.45V608.45H512.5V613.5H514.95C516.367 613.5 517.558 613.992 518.525 614.975C519.508 615.942 520 617.134 520 618.55ZM480.05 618.55V623.45H514.95V618.55H480.05ZM480.05 653.45H514.95V628.5H480.05V653.45ZM510.05 638.45H505V633.55H510.05V638.45ZM499.95 638.45H495.05V633.55H499.95V638.45ZM484.95 648.55V643.5H490V648.55H484.95ZM510.05 648.55H505V643.5H510.05V648.55ZM499.95 648.55H495.05V643.5H499.95V648.55Z"/>
+      </svg>
+      <span class="t-date"><span class="js-date-short">Sun, 1 Nov</span></span>
+      <svg class="vec" style="left:313.08px;top:18.50px;width:7.40px;height:12.00px" viewBox="1042.74 618.00 22.20 36.00" aria-hidden="true">
+      <path fill="#0B6B4F" d="M1046.94 654L1042.74 649.77L1056.51 636L1042.74 622.23L1046.94 618L1064.94 636L1046.94 654Z"/>
+      </svg>
+    </div>
+    <button class="abs btn-checknow">Check now</button>
+    <button class="abs btn-ignoreall">Ignore all (2)</button>
+  </div>
+
+  <div class="abs card2">
+    <div class="abs chip-sms">Bank SMS</div>
+    <span class="abs t-moneyout">Money out</span>
+    <span class="abs t-amount">&#8377;450</span>
+    <span class="abs t-sender">TEA SHOP &middot; teashop@okhdfc &middot; <span class="js-msg-date">Tue, 3 Nov</span></span>
+    <span class="abs t-name">Name</span>
+    <div class="abs name-input"><span>TEA SHOP</span></div>
+    <span class="abs t-addas">Add it as</span>
+    <div class="abs type-row">
+      <button class="abs type-chip sel" style="left:4px;width:84px">Expense</button>
+      <button class="abs type-chip" style="left:77.25px;width:70px">Income</button>
+      <button class="abs type-chip" style="left:150.15px;width:92px">Investment</button>
+      <button class="abs type-chip" style="left:244.65px;width:70px">Card bill</button>
+    </div>
+    <span class="abs t-account">Account / Card</span>
+    <button class="abs acct" style="left:18px;top:264px;width:153.3px">Federal Bank &bull;&bull; 4321</button>
+    <button class="abs acct sel" style="left:179.3px;top:264px;width:150.7px">Bank: HDFC &bull;&bull; 1234</button>
+    <button class="abs acct" style="left:18px;top:302px;width:159.7px">Bank: Jupiter &bull;&bull; 9090</button>
+    <span class="abs t-category">Category</span>
+    <button class="abs cat sel" style="left:18px;width:59px">Food</button>
+    <button class="abs cat" style="left:85px;width:68.7px">Health</button>
+    <button class="abs cat" style="left:161.7px;width:63.3px">Other</button>
+    <button class="abs cat-new" style="left:233.5px;width:66.7px">+ New</button>
+    <span class="abs t-note">Filled in the way you chose above for TEA SHOP. You can change this any time.</span>
+    <button class="abs btn-ignore">Ignore</button>
+    <button class="abs btn-addexpense">Add expense</button>
+  </div>
+
+  <nav class="abs dock" aria-label="Bottom navigation">
+    <button class="dock-btn" style="left:8px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Today"><svg class="vec" style="left:24.36px;top:22.21px;width:18.77px;height:16.82px" viewBox="145.09 2541.62 56.32 50.45" aria-hidden="true">
+      <path fill="#F2F4F3" d="M185.693 2541.78C187.874 2541.62 189.841 2542.21 191.593 2543.55C193.703 2545.24 194.793 2547.62 194.865 2550.72V2551.98L195.24 2552.11C197.851 2552.68 199.656 2554.18 200.658 2556.62C201.069 2557.46 201.301 2558.4 201.355 2559.46C201.391 2560.49 201.408 2564.66 201.408 2571.96C201.408 2580.75 201.364 2585.4 201.274 2585.9C200.523 2588.58 198.896 2590.43 196.393 2591.45C195.625 2591.77 194.427 2591.96 192.8 2592.02C191.173 2592.05 184.656 2592.07 173.249 2592.07C161.86 2592.07 155.343 2592.05 153.699 2592.02C152.072 2591.96 150.883 2591.77 150.132 2591.45C147.611 2590.43 145.975 2588.58 145.224 2585.9C145.135 2585.4 145.09 2580.06 145.09 2569.89C145.09 2559.7 145.17 2554.35 145.331 2553.85C146.1 2550.92 147.861 2548.95 150.614 2547.95C151.115 2547.77 157.024 2546.73 168.341 2544.82C179.659 2542.88 185.443 2541.87 185.693 2541.78ZM188.348 2546.18C187.668 2545.93 186.614 2545.9 185.183 2546.08C183.771 2546.24 178.371 2547.11 168.985 2548.7C157.757 2550.63 152.054 2551.68 151.875 2551.84L151.499 2551.98L152.009 2551.84C152.42 2551.84 158.955 2551.84 171.613 2551.84H190.735V2550.34C190.735 2549.41 190.61 2548.74 190.359 2548.33C189.93 2547.4 189.26 2546.68 188.348 2546.18ZM194.757 2556.13C194.328 2555.95 187.159 2555.86 173.249 2555.86H152.25L151.634 2556.13C150.293 2556.7 149.497 2557.66 149.247 2559C149.157 2559.59 149.113 2563.97 149.113 2572.14C149.113 2580.31 149.157 2584.61 149.247 2585.04C149.569 2586.29 150.4 2587.21 151.741 2587.8L152.384 2588.05H173.249H194.114L194.757 2587.8C196.17 2587.21 197.001 2586.25 197.252 2584.91C197.341 2584.5 197.386 2580.18 197.386 2571.96C197.386 2563.75 197.341 2559.43 197.252 2559C196.93 2557.59 196.098 2556.63 194.757 2556.13ZM186.444 2568.07C187.284 2567.82 188.169 2567.9 189.099 2568.31C190.601 2569.06 191.352 2570.27 191.352 2571.96C191.352 2572.96 191.021 2573.84 190.359 2574.61C189.43 2575.61 188.312 2576.07 187.007 2575.98C185.72 2575.89 184.692 2575.26 183.923 2574.1C183.512 2573.42 183.306 2572.58 183.306 2571.58C183.467 2569.74 184.513 2568.57 186.444 2568.07Z"/>
+      </svg></button>
+    <button class="dock-btn" style="left:95px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Add payment"><svg class="vec" style="left:13.55px;top:24.25px;width:13.41px;height:13.43px" viewBox="373.64 2547.75 40.23 40.30" aria-hidden="true">
+      <path fill="#F2F4F3" d="M392.758 2548.19C393.169 2547.85 393.643 2547.75 394.18 2547.87C394.734 2548.02 395.181 2548.34 395.521 2548.84C395.521 2548.84 395.601 2548.96 395.762 2549.21V2557.5V2565.92H404.049H412.362L412.872 2566.19C413.534 2566.6 413.864 2567.18 413.864 2567.93C413.864 2568.68 413.534 2569.27 412.872 2569.7C412.872 2569.7 412.738 2569.78 412.47 2569.94H404.183H395.762V2578.37V2586.68L395.521 2587.05C395.091 2587.72 394.501 2588.05 393.75 2588.05C393 2588.05 392.41 2587.72 391.98 2587.05C391.98 2587.05 391.9 2586.93 391.739 2586.68V2578.37V2569.94H383.318H375.031L374.656 2569.7C373.976 2569.27 373.637 2568.68 373.637 2567.93C373.637 2567.18 373.932 2566.64 374.522 2566.3C374.522 2566.3 374.692 2566.17 375.031 2565.92H383.318H391.739V2557.5V2549.21L391.98 2548.84C392.159 2548.59 392.419 2548.37 392.758 2548.19Z"/>
+      </svg></button>
+    <button class="dock-btn fab" aria-label="Review payments"><svg class="vec" style="left:18.70px;top:23.19px;width:25.68px;height:16.60px" viewBox="579.60 2492.07 77.03 49.80" aria-hidden="true">
+      <path fill="#111816" d="M636.359 2492.41C637.48 2492.07 638.395 2492.3 639.102 2493.1C640.004 2494 640.174 2494.97 639.614 2495.99C639.492 2496.33 635.542 2500.99 627.765 2509.96C619.988 2518.93 615.928 2523.59 615.587 2523.93C614.904 2524.39 614.136 2524.52 613.283 2524.3C612.43 2524.05 611.808 2523.59 611.418 2522.91C611.003 2522.22 611.028 2521.48 611.491 2520.68C611.613 2520.33 615.55 2515.68 623.303 2506.71C631.081 2497.73 635.14 2493.08 635.481 2492.74C635.725 2492.64 636.018 2492.53 636.359 2492.41ZM652.962 2492.41C654.23 2492.07 655.205 2492.35 655.888 2493.25C656.57 2494.27 656.631 2495.31 656.07 2496.36C655.827 2496.58 649.22 2504.08 636.249 2518.88C623.279 2533.68 616.745 2541.14 616.647 2541.26C615.94 2541.61 615.197 2541.65 614.417 2541.41C614.075 2541.31 611.016 2538.4 605.237 2532.67C599.459 2526.97 596.509 2523.94 596.387 2523.6C595.949 2522.8 595.949 2521.99 596.387 2521.19C596.851 2520.41 597.545 2519.9 598.472 2519.65C599.155 2519.65 599.837 2519.91 600.52 2520.42C601.203 2520.93 603.543 2523.25 607.541 2527.37L615.075 2534.76L615.587 2534.39C615.928 2534.05 622.072 2527.03 634.018 2513.32C645.965 2499.6 652.06 2492.69 652.304 2492.59C652.523 2492.47 652.743 2492.41 652.962 2492.41ZM581.138 2520.02C581.82 2519.65 582.564 2519.65 583.368 2520.02C583.71 2520.11 586.684 2522.94 592.292 2528.5C597.899 2534.04 600.873 2537.03 601.215 2537.5C601.775 2538.52 601.654 2539.55 600.849 2540.57C600.044 2541.59 599.081 2541.87 597.96 2541.41C597.619 2541.31 594.559 2538.38 588.781 2532.6C583.003 2526.82 580.028 2523.8 579.858 2523.53C579.687 2523.24 579.602 2522.86 579.602 2522.39C579.602 2521.93 579.711 2521.53 579.931 2521.19C580.175 2520.63 580.577 2520.24 581.138 2520.02Z"/>
+      </svg></button>
+    <span class="fab-badge">9</span>
+    <button class="dock-btn" style="left:233px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Ledger"><svg class="vec" style="left:21.69px;top:22.22px;width:20.11px;height:17.49px" viewBox="812.08 2541.67 60.34 52.46" aria-hidden="true">
+      <path fill="#F2F4F3" d="M815.35 2541.92C815.761 2541.83 816.557 2541.78 817.737 2541.78C826.873 2542.04 833.578 2543.59 837.851 2546.45C838.512 2546.86 839.29 2547.49 840.184 2548.33C841.06 2549.17 841.623 2549.79 841.873 2550.21C842.124 2550.55 842.249 2550.72 842.249 2550.72C842.249 2550.72 842.374 2550.55 842.624 2550.21C842.875 2549.79 843.438 2549.17 844.314 2548.33C845.208 2547.49 845.985 2546.86 846.647 2546.45C850.08 2544.18 855.113 2542.71 861.746 2542.05C865.429 2541.71 867.851 2541.67 869.014 2541.92C870.104 2542.08 870.989 2542.63 871.669 2543.55C872.08 2544.06 872.312 2544.98 872.366 2546.32C872.402 2547.66 872.419 2553.52 872.419 2563.91C872.419 2574.05 872.402 2579.83 872.366 2581.26C872.312 2582.69 872.124 2583.66 871.803 2584.16C871.374 2584.75 870.846 2585.2 870.22 2585.53C869.595 2585.87 868.522 2586.04 867.002 2586.04C860.816 2586.04 855.712 2586.71 851.689 2588.05C849.007 2588.89 846.701 2590.35 844.77 2592.44C843.84 2593.29 843.232 2593.79 842.946 2593.95C842.642 2594.13 842.204 2594.13 841.632 2593.95C841.382 2593.88 840.747 2593.37 839.728 2592.44C838.315 2590.94 836.769 2589.77 835.088 2588.93C831.316 2587.18 825.782 2586.26 818.488 2586.17C816.146 2586.08 814.68 2585.87 814.09 2585.53C813.428 2585.11 812.927 2584.57 812.588 2583.89C812.337 2583.39 812.185 2582.39 812.132 2580.89C812.096 2579.38 812.078 2573.68 812.078 2563.78C812.078 2553.48 812.096 2547.66 812.132 2546.32C812.185 2544.98 812.418 2544.06 812.829 2543.55C813.508 2542.63 814.349 2542.08 815.35 2541.92ZM820.258 2545.94C819.078 2545.85 818.068 2545.81 817.227 2545.81H816.101V2563.91V2582.01H816.852C817.442 2582.1 818.175 2582.15 819.051 2582.15C819.927 2582.15 821.125 2582.19 822.645 2582.28C830.011 2582.78 835.544 2584.25 839.245 2586.68L840.237 2587.3V2571.71C840.237 2562.99 840.22 2558.08 840.184 2556.99C840.13 2555.9 839.898 2554.94 839.486 2554.12C838.896 2552.94 838.101 2551.89 837.1 2550.96C833.917 2548.11 828.303 2546.44 820.258 2545.94ZM868.397 2582.01V2563.91V2545.81H866.895C864.034 2545.9 861.183 2546.15 858.34 2546.56C851.385 2547.65 846.942 2550.17 845.011 2554.12C844.6 2554.94 844.367 2555.9 844.314 2556.99C844.278 2558.08 844.26 2562.99 844.26 2571.71C844.26 2571.71 844.26 2576.91 844.26 2587.3L845.279 2586.68C847.872 2585 851.135 2583.78 855.068 2583.03C858.59 2582.44 862.032 2582.15 865.393 2582.15C866.305 2582.15 867.056 2582.1 867.646 2582.01C867.646 2582.01 867.896 2582.01 868.397 2582.01Z"/>
+      </svg></button>
+    <button class="dock-btn" style="left:307px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Scan"><svg class="vec" style="left:21.83px;top:21.64px;width:18.83px;height:18.76px" viewBox="1034.50 2539.91 56.50 56.27" aria-hidden="true">
+      <path fill="#F2F4F3" d="M1037.35 2540.04C1037.6 2539.95 1041.08 2539.91 1047.79 2539.91H1057.84L1058.35 2540.15C1059.28 2540.58 1059.95 2541.21 1060.36 2542.05L1060.6 2542.8V2552.86V2562.92L1060.36 2563.54C1059.95 2564.46 1059.28 2565.14 1058.35 2565.55L1057.73 2565.79H1047.68H1037.62L1036.98 2565.55C1035.64 2564.96 1034.84 2563.91 1034.59 2562.41C1034.59 2561.98 1034.59 2558.82 1034.59 2552.92C1034.59 2547.02 1034.59 2543.81 1034.59 2543.29C1034.84 2541.7 1035.76 2540.61 1037.35 2540.04ZM1067.52 2539.91C1067.77 2539.91 1071.25 2539.91 1077.96 2539.91H1088.01L1088.66 2540.15C1089.91 2540.83 1090.66 2541.87 1090.91 2543.29C1090.91 2543.81 1090.91 2547.02 1090.91 2552.92C1090.91 2558.82 1090.91 2561.98 1090.91 2562.41C1090.66 2563.84 1089.91 2564.89 1088.66 2565.55L1087.91 2565.79H1077.85H1067.79L1067.15 2565.55C1066.24 2565.14 1065.57 2564.46 1065.14 2563.54L1064.9 2562.92V2552.86V2542.8L1065.14 2542.16C1065.3 2541.75 1065.51 2541.42 1065.78 2541.17C1066.28 2540.58 1066.86 2540.16 1067.52 2539.91ZM1056.72 2561.9V2552.86V2543.8H1047.68H1038.61V2552.86V2561.9H1047.68H1056.72ZM1086.89 2561.9V2552.86V2543.8H1077.85H1068.78V2552.86V2561.9H1077.85H1086.89ZM1043.15 2547.95C1043.22 2547.86 1044.73 2547.82 1047.68 2547.82H1052.18L1052.45 2548.2L1052.69 2548.46V2552.86V2557.26L1052.32 2557.5L1052.08 2557.88H1047.68C1044.73 2557.88 1043.22 2557.83 1043.15 2557.74C1042.81 2557.58 1042.64 2555.97 1042.64 2552.92C1042.64 2549.86 1042.81 2548.2 1043.15 2547.95ZM1072.81 2548.46L1073.05 2548.2L1073.32 2547.82H1077.71C1080.74 2547.82 1082.28 2547.86 1082.35 2547.95C1082.69 2548.2 1082.86 2549.86 1082.86 2552.92C1082.86 2555.97 1082.69 2557.58 1082.35 2557.74C1082.28 2557.83 1080.78 2557.88 1077.85 2557.88H1073.42L1073.18 2557.5L1072.81 2557.26V2552.86V2548.46ZM1037.49 2570.08C1037.74 2569.99 1041.17 2569.94 1047.79 2569.94L1057.73 2570.08L1058.35 2570.32C1059.28 2570.75 1059.95 2571.42 1060.36 2572.33L1060.6 2572.98V2583.03V2593.09L1060.36 2593.84C1059.86 2594.68 1059.24 2595.31 1058.49 2595.72C1057.81 2596.06 1054.03 2596.18 1047.17 2596.09H1037.86L1037.11 2595.85C1036.11 2595.35 1035.35 2594.59 1034.83 2593.57L1034.59 2592.82V2583.51C1034.5 2576.65 1034.63 2572.89 1034.97 2572.22C1035.47 2571.21 1036.31 2570.49 1037.49 2570.08ZM1064.76 2570.59L1065.14 2570.21L1065.38 2569.94H1068.78H1072.19L1072.43 2570.21L1072.81 2570.45V2573.97V2577.37L1072.43 2577.61L1072.19 2577.99H1068.78H1065.27L1065 2577.61L1064.76 2577.37V2573.97V2570.59ZM1084.87 2570.45L1085.25 2570.21C1085.41 2570.03 1086.3 2569.94 1087.91 2569.94C1089.5 2569.94 1090.37 2570.03 1090.53 2570.21C1090.87 2570.46 1091 2571.51 1090.91 2573.35V2575.36L1090.53 2575.74L1090.16 2575.98H1088.01C1086.51 2575.98 1085.67 2575.93 1085.49 2575.84C1085.08 2575.68 1084.87 2574.68 1084.87 2572.84V2570.45ZM1056.72 2592.07V2583.03V2573.97H1047.68H1038.61V2583.03V2592.07H1047.68H1056.72ZM1043.15 2578.12C1043.22 2578.03 1044.73 2577.99 1047.68 2577.99H1052.08L1052.32 2578.26L1052.69 2578.63V2583.03C1052.69 2585.96 1052.65 2587.47 1052.56 2587.54C1052.4 2587.88 1050.77 2588.05 1047.68 2588.05C1045 2588.05 1043.52 2588 1043.25 2587.91C1042.93 2587.84 1042.74 2587.57 1042.69 2587.11C1042.65 2586.64 1042.64 2585.28 1042.64 2583.03C1042.64 2579.92 1042.81 2578.29 1043.15 2578.12ZM1072.81 2578.63L1073.18 2578.26L1073.42 2577.99H1077.85C1080.78 2577.99 1082.28 2578.03 1082.35 2578.12C1082.69 2578.29 1082.86 2579.92 1082.86 2583.03C1082.86 2585.28 1082.85 2586.64 1082.81 2587.11C1082.76 2587.57 1082.57 2587.84 1082.25 2587.91C1082 2588 1080.53 2588.05 1077.85 2588.05C1074.74 2588.05 1073.1 2587.88 1072.94 2587.54C1072.85 2587.47 1072.81 2585.96 1072.81 2583.03V2578.63ZM1083.37 2588.18C1083.44 2588.09 1084.62 2588.05 1086.89 2588.05C1089.16 2588.05 1090.33 2588.09 1090.4 2588.18C1090.74 2588.43 1090.91 2589.73 1090.91 2592.07C1090.91 2594.09 1090.86 2595.23 1090.77 2595.48C1090.7 2595.8 1090.45 2595.99 1090.02 2596.04C1089.61 2596.07 1088.57 2596.09 1086.89 2596.09C1085.21 2596.09 1084.16 2596.07 1083.75 2596.04C1083.32 2595.99 1083.07 2595.8 1083 2595.48C1082.91 2595.23 1082.86 2594.09 1082.86 2592.07C1082.86 2589.73 1083.03 2588.43 1083.37 2588.18ZM1065.27 2590.19C1065.52 2590.1 1066.32 2590.06 1067.66 2590.06C1069.5 2590.06 1070.5 2590.23 1070.66 2590.57C1070.75 2590.82 1070.8 2591.69 1070.8 2593.2C1070.8 2593.2 1070.8 2593.91 1070.8 2595.34L1070.55 2595.72L1070.18 2596.09H1068.17C1066.4 2596.18 1065.39 2596.12 1065.14 2595.9C1064.89 2595.69 1064.76 2594.79 1064.76 2593.2C1064.76 2591.61 1064.81 2590.73 1064.9 2590.57C1064.97 2590.41 1065.09 2590.28 1065.27 2590.19Z"/>
+      </svg></button>
+  </nav>
+  <div class="abs home-ind"></div>
+</div></div></div><div class="scene-screen" data-i="6"><div class="st st-real"><div class="app412">
+  <span class="abs t-clock">10:05</span>
+  <svg class="vec" style="left:339px;top:10px;width:14px;height:11px" viewBox="1017 30 42 33" aria-hidden="true">
+        <rect x="1017" y="54" width="6" height="9" rx="1" fill="#111816"/><rect x="1029" y="48" width="6" height="15" rx="1" fill="#111816"/><rect x="1041" y="39" width="6" height="24" rx="1" fill="#111816"/><rect x="1053" y="30" width="6" height="33" rx="1" fill="#111816"/></svg>
+  <svg class="vec" style="left:359.00px;top:11.50px;width:31.50px;height:9.90px" viewBox="1077.00 34.50 94.50 29.70" aria-hidden="true">
+      <path fill="none" stroke="#111816" stroke-width="4.8" stroke-linecap="round" d="M1077 43.4999C1081.95 39.0723 1088.36 36.6245 1095 36.6245C1101.64 36.6245 1108.05 39.0723 1113 43.4999M1084.5 50.9999C1087.46 48.5615 1091.17 47.2278 1095 47.2278C1098.83 47.2278 1102.54 48.5615 1105.5 50.9999"/>
+      <path fill="#111816" d="M1095 64.1998C1097.32 64.1998 1099.2 62.3194 1099.2 59.9998C1099.2 57.6802 1097.32 55.7998 1095 55.7998C1092.68 55.7998 1090.8 57.6802 1090.8 59.9998C1090.8 62.3194 1092.68 64.1998 1095 64.1998Z"/>
+      <path fill="none" stroke="#111816" stroke-width="3" d="M1135.5 34.5H1159.5C1162.81 34.5 1165.5 37.1863 1165.5 40.5V55.5C1165.5 58.8137 1162.81 61.5 1159.5 61.5H1135.5C1132.19 61.5 1129.5 58.8137 1129.5 55.5V40.5C1129.5 37.1863 1132.19 34.5 1135.5 34.5Z"/>
+      <path fill="#111816" d="M1155 39H1137C1135.34 39 1134 40.3431 1134 42V54C1134 55.6569 1135.34 57 1137 57H1155C1156.66 57 1158 55.6569 1158 54V42C1158 40.3431 1156.66 39 1155 39Z"/>
+      <path fill="#111816" d="M1171.5 43.5H1167V52.5H1171.5V43.5Z"/>
+      </svg>
+
+  <span class="abs t-kicker">Family budget</span>
+  <span class="abs t-title">Today</span>
+  <button class="gear-btn" aria-label="Settings"><svg class="vec" style="left:13.07px;top:12.85px;width:17.86px;height:18.30px" viewBox="1083.21 164.56 53.59 54.89" aria-hidden="true">
+      <path fill="#111816" d="M1110 181.055C1113.01 181.055 1115.58 182.128 1117.73 184.273C1119.87 186.418 1120.95 188.994 1120.95 192C1120.95 195.007 1119.87 197.583 1117.73 199.728C1115.58 201.873 1113.01 202.945 1110 202.945C1107 202.945 1104.42 201.873 1102.27 199.728C1100.13 197.583 1099.06 195.007 1099.06 192C1099.06 188.994 1100.13 186.418 1102.27 184.273C1104.42 182.128 1107 181.055 1110 181.055ZM1110 186.445C1108.46 186.445 1107.15 186.986 1106.07 188.068C1104.99 189.149 1104.45 190.46 1104.45 192C1104.45 193.54 1104.99 194.851 1106.07 195.933C1107.15 197.014 1108.46 197.555 1110 197.555C1111.54 197.555 1112.85 197.014 1113.93 195.933C1115.02 194.851 1115.56 193.54 1115.56 192C1115.56 190.46 1115.02 189.149 1113.93 188.068C1112.85 186.986 1111.54 186.445 1110 186.445ZM1115.56 219.445H1104.45C1104.12 219.445 1103.82 219.344 1103.57 219.143C1103.31 218.923 1103.18 218.639 1103.18 218.29L1102.14 211.085C1100.6 210.48 1099.05 209.573 1097.49 208.363L1090.67 211.085C1090.32 211.25 1089.97 211.269 1089.62 211.14C1089.29 211.012 1089.08 210.819 1088.99 210.563L1083.44 201.02C1083.27 200.672 1083.21 200.351 1083.24 200.058C1083.3 199.764 1083.46 199.489 1083.71 199.233L1089.51 194.695L1089.38 192L1089.51 189.305L1083.71 184.795C1083.46 184.52 1083.3 184.236 1083.24 183.943C1083.21 183.649 1083.27 183.329 1083.44 182.98L1088.99 173.438C1089.08 173.181 1089.29 172.989 1089.62 172.86C1089.97 172.732 1090.32 172.75 1090.67 172.915L1097.49 175.638C1099.05 174.428 1100.6 173.52 1102.14 172.915L1103.18 165.71C1103.18 165.362 1103.31 165.078 1103.57 164.858C1103.82 164.656 1104.12 164.555 1104.45 164.555H1115.56C1115.89 164.555 1116.18 164.656 1116.44 164.858C1116.69 165.078 1116.82 165.362 1116.82 165.71L1117.87 172.915C1119.41 173.52 1120.96 174.428 1122.51 175.638L1129.33 172.915C1129.68 172.75 1130.03 172.732 1130.38 172.86C1130.71 172.989 1130.92 173.181 1131.01 173.438L1136.57 182.98C1136.73 183.329 1136.8 183.649 1136.76 183.943C1136.7 184.236 1136.55 184.52 1136.29 184.795L1130.49 189.305L1130.63 192L1130.49 194.695L1136.29 199.233C1136.55 199.489 1136.7 199.764 1136.76 200.058C1136.8 200.351 1136.73 200.672 1136.57 201.02L1131.01 210.563C1130.92 210.819 1130.71 211.012 1130.38 211.14C1130.03 211.269 1129.68 211.25 1129.33 211.085L1122.51 208.363C1120.96 209.573 1119.41 210.48 1117.87 211.085L1116.82 218.29C1116.82 218.639 1116.69 218.923 1116.44 219.143C1116.18 219.344 1115.89 219.445 1115.56 219.445ZM1112.06 169.945H1107.94L1106.92 177.178C1103.57 177.856 1100.77 179.488 1098.53 182.073L1091.96 179.24L1089.9 182.843L1095.7 187.105C1094.58 190.369 1094.58 193.632 1095.7 196.895L1089.9 201.295L1091.96 204.76L1098.67 201.928C1100.89 204.513 1103.64 206.144 1106.92 206.823L1107.94 214.055H1112.06L1113.11 206.823C1116.37 206.144 1119.12 204.513 1121.36 201.928L1128.04 204.76L1130.1 201.295L1124.3 197.033C1125.42 193.678 1125.42 190.369 1124.3 187.105L1130.1 182.843L1128.04 179.24L1121.47 182.073C1119.23 179.488 1116.45 177.856 1113.11 177.178L1112.06 169.945Z"/>
+      </svg></button>
+  <span class="abs t-subtitle"><span class="js-date-long">Wed, 11 Nov</span></span>
+
+  <div class="abs hero">
+    <div class="limecard">
+      <span class="abs t-limit">Today&rsquo;s limit</span>
+      <span class="abs t-big">&#8377;1,210</span>
+      <div class="abs bar"></div>
+      <div class="abs bar-tick"></div>
+      <span class="abs t-spent">Spent &#8377;0</span>
+      <span class="abs t-left">&#8377;1,210 left</span>
+      <div class="abs divider"></div>
+      <span class="abs t-carried">+ Carried over &#8377;0</span>
+      <span class="abs t-canspend">Can spend &#8377;1,210</span>
+      <svg class="vec" style="left:275.76px;top:20.60px;width:60.48px;height:63.00px" viewBox="893.28 502.80 181.44 189.00" aria-hidden="true">
+      <path fill="#E2B740" d="M1024.32 578.4C1045.2 578.4 1062.12 561.476 1062.12 540.6C1062.12 519.723 1045.2 502.8 1024.32 502.8C1003.44 502.8 986.52 519.723 986.52 540.6C986.52 561.476 1003.44 578.4 1024.32 578.4Z"/>
+      <path fill="#D3A52E" d="M1024.32 565.8C1038.24 565.8 1049.52 554.517 1049.52 540.6C1049.52 526.682 1038.24 515.4 1024.32 515.4C1010.4 515.4 999.121 526.682 999.121 540.6C999.121 554.517 1010.4 565.8 1024.32 565.8Z"/>
+      <path fill="#F7F7F4" d="M1039.44 555.72H928.561C909.077 555.72 893.281 571.516 893.281 591V656.52C893.281 676.005 909.077 691.8 928.561 691.8H1039.44C1058.93 691.8 1074.72 676.005 1074.72 656.52V591C1074.72 571.516 1058.93 555.72 1039.44 555.72Z"/>
+      <path fill="#2E6B23" d="M1047 636.36C1053.96 636.36 1059.6 630.719 1059.6 623.76C1059.6 616.801 1053.96 611.16 1047 611.16C1040.04 611.16 1034.4 616.801 1034.4 623.76C1034.4 630.719 1040.04 636.36 1047 636.36Z"/>
+      <path fill="none" stroke="#111816" stroke-width="7.56" stroke-linecap="round" d="M913.441 618.72H938.641M968.881 618.72H994.081"/>
+      <path fill="none" stroke="#111816" stroke-width="6.552" stroke-linecap="round" d="M961.823 643.92C961.823 648.374 958.213 651.984 953.759 651.984C949.306 651.984 945.695 648.374 945.695 643.92C945.695 639.466 949.306 635.856 953.759 635.856C958.213 635.856 961.823 639.466 961.823 643.92Z"/>
+      <path fill="none" stroke="#55615D" stroke-width="5.544" stroke-linecap="round" d="M1024.32 555.72H1039.44L1024.32 575.88H1039.44"/>
+      </svg>
+    </div>
+    <button class="abs pill-normal">Normal</button>
+    <button class="abs pill-after">After bills</button>
+  </div>
+
+  <div class="abs spentcard">
+    <div class="abs subcard"></div>
+    <span class="abs t-spentlabel">Spent today</span>
+    <span class="abs t-spentamt">&#8377;0</span>
+    <span class="abs t-spentbreak">bank &#8377;0 &middot; bills &#8377;0</span>
+    <span class="abs t-income">Income shared across 30 days. Today&rsquo;s part of the fixed bills counts as spending.</span>
+  </div>
+
+  <div class="abs monthcard">
+    <span class="abs t-month"><span class="js-month-year">November 2026</span></span>
+    <div class="abs cell cell-in">
+      <span class="abs c-label c-in-label">Money in</span>
+      <span class="abs c-amount c-in-amt">&#8377;65,000</span>
+      <span class="abs c-caption c-in-cap">income this month</span>
+    </div>
+    <div class="abs cell cell-out">
+      <span class="abs c-label c-out-label">Money out</span>
+      <span class="abs c-amount c-out-amt">&#8377;39,830</span>
+      <span class="abs c-caption c-out-cap">bank &#8377;39,830 &middot; card &#8377;0</span>
+    </div>
+    <div class="abs cell cell-wide">
+      <span class="abs c-label c-wide-label">Left this month</span>
+      <span class="abs c-amount c-wide-amt">&#8377;25,170</span>
+      <span class="abs c-caption c-wide-cap">income left after bank spending</span>
+    </div>
+  </div>
+
+  <nav class="abs dock" aria-label="Bottom navigation">
+    <button class="dock-btn pill-today" aria-label="Today"><svg class="vec" style="left:15.28px;top:15.21px;width:18.77px;height:16.82px" viewBox="114.84 2541.62 56.32 50.45" aria-hidden="true">
+      <path fill="#111816" d="M155.443 2541.78C157.624 2541.62 159.591 2542.21 161.343 2543.55C163.453 2545.24 164.543 2547.62 164.615 2550.72V2551.98L164.99 2552.11C167.601 2552.68 169.406 2554.18 170.408 2556.62C170.819 2557.46 171.051 2558.4 171.105 2559.46C171.141 2560.49 171.158 2564.66 171.158 2571.96C171.158 2580.75 171.114 2585.4 171.024 2585.9C170.273 2588.58 168.646 2590.43 166.143 2591.45C165.375 2591.77 164.177 2591.96 162.55 2592.02C160.923 2592.05 154.406 2592.07 142.999 2592.07C131.61 2592.07 125.093 2592.05 123.449 2592.02C121.822 2591.96 120.633 2591.77 119.882 2591.45C117.361 2590.43 115.725 2588.58 114.974 2585.9C114.885 2585.4 114.84 2580.06 114.84 2569.89C114.84 2559.7 114.92 2554.35 115.081 2553.85C115.85 2550.92 117.611 2548.95 120.364 2547.95C120.865 2547.77 126.774 2546.73 138.091 2544.82C149.409 2542.88 155.193 2541.87 155.443 2541.78ZM158.098 2546.18C157.418 2545.93 156.364 2545.9 154.933 2546.08C153.521 2546.24 148.121 2547.11 138.735 2548.7C127.507 2550.63 121.804 2551.68 121.625 2551.84L121.249 2551.98L121.759 2551.84C122.17 2551.84 128.705 2551.84 141.363 2551.84H160.485V2550.34C160.485 2549.41 160.36 2548.74 160.109 2548.33C159.68 2547.4 159.01 2546.68 158.098 2546.18ZM164.507 2556.13C164.078 2555.95 156.909 2555.86 142.999 2555.86H122L121.384 2556.13C120.043 2556.7 119.247 2557.66 118.997 2559C118.907 2559.59 118.863 2563.97 118.863 2572.14C118.863 2580.31 118.907 2584.61 118.997 2585.04C119.319 2586.29 120.15 2587.21 121.491 2587.8L122.134 2588.05H142.999H163.864L164.507 2587.8C165.92 2587.21 166.751 2586.25 167.002 2584.91C167.091 2584.5 167.136 2580.18 167.136 2571.96C167.136 2563.75 167.091 2559.43 167.002 2559C166.68 2557.59 165.848 2556.63 164.507 2556.13ZM156.194 2568.07C157.034 2567.82 157.919 2567.9 158.849 2568.31C160.351 2569.06 161.102 2570.27 161.102 2571.96C161.102 2572.96 160.771 2573.84 160.109 2574.61C159.18 2575.61 158.062 2576.07 156.757 2575.98C155.47 2575.89 154.442 2575.26 153.673 2574.1C153.262 2573.42 153.056 2572.58 153.056 2571.58C153.217 2569.74 154.263 2568.57 156.194 2568.07Z"/>
+      </svg><span class="pill-today-text">Today</span></button>
+    <button class="dock-btn" style="left:95px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Add payment"><svg class="vec" style="left:25.13px;top:24.25px;width:13.41px;height:13.43px" viewBox="408.39 2547.75 40.23 40.30" aria-hidden="true">
+      <path fill="#F2F4F3" d="M427.508 2548.19C427.919 2547.85 428.393 2547.75 428.93 2547.87C429.484 2548.02 429.931 2548.34 430.271 2548.84C430.271 2548.84 430.351 2548.96 430.512 2549.21V2557.5V2565.92H438.799H447.112L447.622 2566.19C448.284 2566.6 448.614 2567.18 448.614 2567.93C448.614 2568.68 448.284 2569.27 447.622 2569.7C447.622 2569.7 447.488 2569.78 447.22 2569.94H438.933H430.512V2578.37V2586.68L430.271 2587.05C429.841 2587.72 429.251 2588.05 428.5 2588.05C427.75 2588.05 427.16 2587.72 426.73 2587.05C426.73 2587.05 426.65 2586.93 426.489 2586.68V2578.37V2569.94H418.068H409.781L409.406 2569.7C408.726 2569.27 408.387 2568.68 408.387 2567.93C408.387 2567.18 408.682 2566.64 409.272 2566.3C409.272 2566.3 409.442 2566.17 409.781 2565.92H418.068H426.489V2557.5V2549.21L426.73 2548.84C426.909 2548.59 427.169 2548.37 427.508 2548.19Z"/>
+      </svg></button>
+    <button class="dock-btn fab" aria-label="Review payments"><svg class="vec" style="left:18.70px;top:23.19px;width:25.68px;height:16.60px" viewBox="579.60 2492.07 77.03 49.80" aria-hidden="true">
+      <path fill="#111816" d="M636.359 2492.41C637.48 2492.07 638.395 2492.3 639.102 2493.1C640.004 2494 640.174 2494.97 639.614 2495.99C639.492 2496.33 635.542 2500.99 627.765 2509.96C619.988 2518.93 615.928 2523.59 615.587 2523.93C614.904 2524.39 614.136 2524.52 613.283 2524.3C612.43 2524.05 611.808 2523.59 611.418 2522.91C611.003 2522.22 611.028 2521.48 611.491 2520.68C611.613 2520.33 615.55 2515.68 623.303 2506.71C631.081 2497.73 635.14 2493.08 635.481 2492.74C635.725 2492.64 636.018 2492.53 636.359 2492.41ZM652.962 2492.41C654.23 2492.07 655.205 2492.35 655.888 2493.25C656.57 2494.27 656.631 2495.31 656.07 2496.36C655.827 2496.58 649.22 2504.08 636.249 2518.88C623.279 2533.68 616.745 2541.14 616.647 2541.26C615.94 2541.61 615.197 2541.65 614.417 2541.41C614.075 2541.31 611.016 2538.4 605.237 2532.67C599.459 2526.97 596.509 2523.94 596.387 2523.6C595.949 2522.8 595.949 2521.99 596.387 2521.19C596.851 2520.41 597.545 2519.9 598.472 2519.65C599.155 2519.65 599.837 2519.91 600.52 2520.42C601.203 2520.93 603.543 2523.25 607.541 2527.37L615.075 2534.76L615.587 2534.39C615.928 2534.05 622.072 2527.03 634.018 2513.32C645.965 2499.6 652.06 2492.69 652.304 2492.59C652.523 2492.47 652.743 2492.41 652.962 2492.41ZM581.138 2520.02C581.82 2519.65 582.564 2519.65 583.368 2520.02C583.71 2520.11 586.684 2522.94 592.292 2528.5C597.899 2534.04 600.873 2537.03 601.215 2537.5C601.775 2538.52 601.654 2539.55 600.849 2540.57C600.044 2541.59 599.081 2541.87 597.96 2541.41C597.619 2541.31 594.559 2538.38 588.781 2532.6C583.003 2526.82 580.028 2523.8 579.858 2523.53C579.687 2523.24 579.602 2522.86 579.602 2522.39C579.602 2521.93 579.711 2521.53 579.931 2521.19C580.175 2520.63 580.577 2520.24 581.138 2520.02Z"/>
+      </svg></button>
+    <span class="fab-badge">9</span>
+    <button class="dock-btn" style="left:233px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Ledger"><svg class="vec" style="left:21.69px;top:22.22px;width:20.11px;height:17.49px" viewBox="812.08 2541.67 60.34 52.46" aria-hidden="true">
+      <path fill="#F2F4F3" d="M815.35 2541.92C815.761 2541.83 816.557 2541.78 817.737 2541.78C826.873 2542.04 833.578 2543.59 837.851 2546.45C838.512 2546.86 839.29 2547.49 840.184 2548.33C841.06 2549.17 841.623 2549.79 841.873 2550.21C842.124 2550.55 842.249 2550.72 842.249 2550.72C842.249 2550.72 842.374 2550.55 842.624 2550.21C842.875 2549.79 843.438 2549.17 844.314 2548.33C845.208 2547.49 845.985 2546.86 846.647 2546.45C850.08 2544.18 855.113 2542.71 861.746 2542.05C865.429 2541.71 867.851 2541.67 869.014 2541.92C870.104 2542.08 870.989 2542.63 871.669 2543.55C872.08 2544.06 872.312 2544.98 872.366 2546.32C872.402 2547.66 872.419 2553.52 872.419 2563.91C872.419 2574.05 872.402 2579.83 872.366 2581.26C872.312 2582.69 872.124 2583.66 871.803 2584.16C871.374 2584.75 870.846 2585.2 870.22 2585.53C869.595 2585.87 868.522 2586.04 867.002 2586.04C860.816 2586.04 855.712 2586.71 851.689 2588.05C849.007 2588.89 846.701 2590.35 844.77 2592.44C843.84 2593.29 843.232 2593.79 842.946 2593.95C842.642 2594.13 842.204 2594.13 841.632 2593.95C841.382 2593.88 840.747 2593.37 839.728 2592.44C838.315 2590.94 836.769 2589.77 835.088 2588.93C831.316 2587.18 825.782 2586.26 818.488 2586.17C816.146 2586.08 814.68 2585.87 814.09 2585.53C813.428 2585.11 812.927 2584.57 812.588 2583.89C812.337 2583.39 812.185 2582.39 812.132 2580.89C812.096 2579.38 812.078 2573.68 812.078 2563.78C812.078 2553.48 812.096 2547.66 812.132 2546.32C812.185 2544.98 812.418 2544.06 812.829 2543.55C813.508 2542.63 814.349 2542.08 815.35 2541.92ZM820.258 2545.94C819.078 2545.85 818.068 2545.81 817.227 2545.81H816.101V2563.91V2582.01H816.852C817.442 2582.1 818.175 2582.15 819.051 2582.15C819.927 2582.15 821.125 2582.19 822.645 2582.28C830.011 2582.78 835.544 2584.25 839.245 2586.68L840.237 2587.3V2571.71C840.237 2562.99 840.22 2558.08 840.184 2556.99C840.13 2555.9 839.898 2554.94 839.486 2554.12C838.896 2552.94 838.101 2551.89 837.1 2550.96C833.917 2548.11 828.303 2546.44 820.258 2545.94ZM868.397 2582.01V2563.91V2545.81H866.895C864.034 2545.9 861.183 2546.15 858.34 2546.56C851.385 2547.65 846.942 2550.17 845.011 2554.12C844.6 2554.94 844.367 2555.9 844.314 2556.99C844.278 2558.08 844.26 2562.99 844.26 2571.71C844.26 2571.71 844.26 2576.91 844.26 2587.3L845.279 2586.68C847.872 2585 851.135 2583.78 855.068 2583.03C858.59 2582.44 862.032 2582.15 865.393 2582.15C866.305 2582.15 867.056 2582.1 867.646 2582.01C867.646 2582.01 867.896 2582.01 868.397 2582.01Z"/>
+      </svg></button>
+    <button class="dock-btn" style="left:307px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Scan"><svg class="vec" style="left:21.83px;top:21.64px;width:18.83px;height:18.76px" viewBox="1034.50 2539.91 56.50 56.27" aria-hidden="true">
+      <path fill="#F2F4F3" d="M1037.35 2540.04C1037.6 2539.95 1041.08 2539.91 1047.79 2539.91H1057.84L1058.35 2540.15C1059.28 2540.58 1059.95 2541.21 1060.36 2542.05L1060.6 2542.8V2552.86V2562.92L1060.36 2563.54C1059.95 2564.46 1059.28 2565.14 1058.35 2565.55L1057.73 2565.79H1047.68H1037.62L1036.98 2565.55C1035.64 2564.96 1034.84 2563.91 1034.59 2562.41C1034.59 2561.98 1034.59 2558.82 1034.59 2552.92C1034.59 2547.02 1034.59 2543.81 1034.59 2543.29C1034.84 2541.7 1035.76 2540.61 1037.35 2540.04ZM1067.52 2539.91C1067.77 2539.91 1071.25 2539.91 1077.96 2539.91H1088.01L1088.66 2540.15C1089.91 2540.83 1090.66 2541.87 1090.91 2543.29C1090.91 2543.81 1090.91 2547.02 1090.91 2552.92C1090.91 2558.82 1090.91 2561.98 1090.91 2562.41C1090.66 2563.84 1089.91 2564.89 1088.66 2565.55L1087.91 2565.79H1077.85H1067.79L1067.15 2565.55C1066.24 2565.14 1065.57 2564.46 1065.14 2563.54L1064.9 2562.92V2552.86V2542.8L1065.14 2542.16C1065.3 2541.75 1065.51 2541.42 1065.78 2541.17C1066.28 2540.58 1066.86 2540.16 1067.52 2539.91ZM1056.72 2561.9V2552.86V2543.8H1047.68H1038.61V2552.86V2561.9H1047.68H1056.72ZM1086.89 2561.9V2552.86V2543.8H1077.85H1068.78V2552.86V2561.9H1077.85H1086.89ZM1043.15 2547.95C1043.22 2547.86 1044.73 2547.82 1047.68 2547.82H1052.18L1052.45 2548.2L1052.69 2548.46V2552.86V2557.26L1052.32 2557.5L1052.08 2557.88H1047.68C1044.73 2557.88 1043.22 2557.83 1043.15 2557.74C1042.81 2557.58 1042.64 2555.97 1042.64 2552.92C1042.64 2549.86 1042.81 2548.2 1043.15 2547.95ZM1072.81 2548.46L1073.05 2548.2L1073.32 2547.82H1077.71C1080.74 2547.82 1082.28 2547.86 1082.35 2547.95C1082.69 2548.2 1082.86 2549.86 1082.86 2552.92C1082.86 2555.97 1082.69 2557.58 1082.35 2557.74C1082.28 2557.83 1080.78 2557.88 1077.85 2557.88H1073.42L1073.18 2557.5L1072.81 2557.26V2552.86V2548.46ZM1037.49 2570.08C1037.74 2569.99 1041.17 2569.94 1047.79 2569.94L1057.73 2570.08L1058.35 2570.32C1059.28 2570.75 1059.95 2571.42 1060.36 2572.33L1060.6 2572.98V2583.03V2593.09L1060.36 2593.84C1059.86 2594.68 1059.24 2595.31 1058.49 2595.72C1057.81 2596.06 1054.03 2596.18 1047.17 2596.09H1037.86L1037.11 2595.85C1036.11 2595.35 1035.35 2594.59 1034.83 2593.57L1034.59 2592.82V2583.51C1034.5 2576.65 1034.63 2572.89 1034.97 2572.22C1035.47 2571.21 1036.31 2570.49 1037.49 2570.08ZM1064.76 2570.59L1065.14 2570.21L1065.38 2569.94H1068.78H1072.19L1072.43 2570.21L1072.81 2570.45V2573.97V2577.37L1072.43 2577.61L1072.19 2577.99H1068.78H1065.27L1065 2577.61L1064.76 2577.37V2573.97V2570.59ZM1084.87 2570.45L1085.25 2570.21C1085.41 2570.03 1086.3 2569.94 1087.91 2569.94C1089.5 2569.94 1090.37 2570.03 1090.53 2570.21C1090.87 2570.46 1091 2571.51 1090.91 2573.35V2575.36L1090.53 2575.74L1090.16 2575.98H1088.01C1086.51 2575.98 1085.67 2575.93 1085.49 2575.84C1085.08 2575.68 1084.87 2574.68 1084.87 2572.84V2570.45ZM1056.72 2592.07V2583.03V2573.97H1047.68H1038.61V2583.03V2592.07H1047.68H1056.72ZM1043.15 2578.12C1043.22 2578.03 1044.73 2577.99 1047.68 2577.99H1052.08L1052.32 2578.26L1052.69 2578.63V2583.03C1052.69 2585.96 1052.65 2587.47 1052.56 2587.54C1052.4 2587.88 1050.77 2588.05 1047.68 2588.05C1045 2588.05 1043.52 2588 1043.25 2587.91C1042.93 2587.84 1042.74 2587.57 1042.69 2587.11C1042.65 2586.64 1042.64 2585.28 1042.64 2583.03C1042.64 2579.92 1042.81 2578.29 1043.15 2578.12ZM1072.81 2578.63L1073.18 2578.26L1073.42 2577.99H1077.85C1080.78 2577.99 1082.28 2578.03 1082.35 2578.12C1082.69 2578.29 1082.86 2579.92 1082.86 2583.03C1082.86 2585.28 1082.85 2586.64 1082.81 2587.11C1082.76 2587.57 1082.57 2587.84 1082.25 2587.91C1082 2588 1080.53 2588.05 1077.85 2588.05C1074.74 2588.05 1073.1 2587.88 1072.94 2587.54C1072.85 2587.47 1072.81 2585.96 1072.81 2583.03V2578.63ZM1083.37 2588.18C1083.44 2588.09 1084.62 2588.05 1086.89 2588.05C1089.16 2588.05 1090.33 2588.09 1090.4 2588.18C1090.74 2588.43 1090.91 2589.73 1090.91 2592.07C1090.91 2594.09 1090.86 2595.23 1090.77 2595.48C1090.7 2595.8 1090.45 2595.99 1090.02 2596.04C1089.61 2596.07 1088.57 2596.09 1086.89 2596.09C1085.21 2596.09 1084.16 2596.07 1083.75 2596.04C1083.32 2595.99 1083.07 2595.8 1083 2595.48C1082.91 2595.23 1082.86 2594.09 1082.86 2592.07C1082.86 2589.73 1083.03 2588.43 1083.37 2588.18ZM1065.27 2590.19C1065.52 2590.1 1066.32 2590.06 1067.66 2590.06C1069.5 2590.06 1070.5 2590.23 1070.66 2590.57C1070.75 2590.82 1070.8 2591.69 1070.8 2593.2C1070.8 2593.2 1070.8 2593.91 1070.8 2595.34L1070.55 2595.72L1070.18 2596.09H1068.17C1066.4 2596.18 1065.39 2596.12 1065.14 2595.9C1064.89 2595.69 1064.76 2594.79 1064.76 2593.2C1064.76 2591.61 1064.81 2590.73 1064.9 2590.57C1064.97 2590.41 1065.09 2590.28 1065.27 2590.19Z"/>
+      </svg></button>
+  </nav>
+  <div class="abs home-ind"></div>
+</div></div></div><div class="scene-screen" data-i="7"><div class="st st-img"><img src="assets/screens/family-15nov.png" alt=""></div></div><div class="scene-screen" data-i="8"><div class="st st-img"><img src="assets/screens/ledger-30nov.png" alt=""></div></div><div class="scene-screen" data-i="9"><div class="st st-real"><div class="app412">
+  <span class="abs t-clock">10:05</span>
+  <svg class="vec" style="left:339px;top:10px;width:14px;height:11px" viewBox="1017 30 42 33" aria-hidden="true">
+        <rect x="1017" y="54" width="6" height="9" rx="1" fill="#111816"/><rect x="1029" y="48" width="6" height="15" rx="1" fill="#111816"/><rect x="1041" y="39" width="6" height="24" rx="1" fill="#111816"/><rect x="1053" y="30" width="6" height="33" rx="1" fill="#111816"/></svg>
+  <svg class="vec" style="left:359.00px;top:11.50px;width:31.50px;height:9.90px" viewBox="1077.00 34.50 94.50 29.70" aria-hidden="true">
+      <path fill="none" stroke="#111816" stroke-width="4.8" stroke-linecap="round" d="M1077 43.5C1081.95 39.0724 1088.36 36.6246 1095 36.6246C1101.64 36.6246 1108.05 39.0724 1113 43.5M1084.5 51C1087.46 48.5616 1091.17 47.2279 1095 47.2279C1098.83 47.2279 1102.54 48.5616 1105.5 51"/>
+      <path fill="#111816" d="M1095 64.2C1097.32 64.2 1099.2 62.3196 1099.2 60C1099.2 57.6804 1097.32 55.8 1095 55.8C1092.68 55.8 1090.8 57.6804 1090.8 60C1090.8 62.3196 1092.68 64.2 1095 64.2Z"/>
+      <path fill="none" stroke="#111816" stroke-width="3" d="M1135.5 34.5H1159.5C1162.81 34.5 1165.5 37.1863 1165.5 40.5V55.5C1165.5 58.8137 1162.81 61.5 1159.5 61.5H1135.5C1132.19 61.5 1129.5 58.8137 1129.5 55.5V40.5C1129.5 37.1863 1132.19 34.5 1135.5 34.5Z"/>
+      <path fill="#111816" d="M1155 39H1137C1135.34 39 1134 40.3431 1134 42V54C1134 55.6569 1135.34 57 1137 57H1155C1156.66 57 1158 55.6569 1158 54V42C1158 40.3431 1156.66 39 1155 39Z"/>
+      <path fill="#111816" d="M1171.5 43.5H1167V52.5H1171.5V43.5Z"/>
+      </svg>
+
+  <span class="abs t-kicker">Family budget</span>
+  <span class="abs t-title">Ledger</span>
+  <div class="abs pill-review"><span class="dot"></span><span class="txt">358 to review</span></div>
+  <button class="gear-btn" aria-label="Settings"><svg class="vec" style="left:13.07px;top:12.85px;width:17.86px;height:18.30px" viewBox="1083.21 164.56 53.58 54.89" aria-hidden="true">
+      <path fill="#111816" d="M1110 181.055C1113.01 181.055 1115.58 182.127 1117.73 184.272C1119.87 186.417 1120.94 188.993 1120.94 192C1120.94 195.007 1119.87 197.582 1117.73 199.727C1115.58 201.872 1113.01 202.945 1110 202.945C1106.99 202.945 1104.42 201.872 1102.27 199.727C1100.13 197.582 1099.05 195.007 1099.05 192C1099.05 188.993 1100.13 186.417 1102.27 184.272C1104.42 182.127 1106.99 181.055 1110 181.055ZM1110 186.445C1108.46 186.445 1107.15 186.986 1106.07 188.067C1104.99 189.149 1104.44 190.46 1104.44 192C1104.44 193.54 1104.99 194.851 1106.07 195.932C1107.15 197.014 1108.46 197.555 1110 197.555C1111.54 197.555 1112.85 197.014 1113.93 195.932C1115.01 194.851 1115.55 193.54 1115.55 192C1115.55 190.46 1115.01 189.149 1113.93 188.067C1112.85 186.986 1111.54 186.445 1110 186.445ZM1115.55 219.445H1104.44C1104.11 219.445 1103.82 219.344 1103.56 219.142C1103.31 218.922 1103.18 218.638 1103.18 218.29L1102.13 211.085C1100.59 210.48 1099.05 209.572 1097.49 208.362L1090.67 211.085C1090.32 211.25 1089.97 211.268 1089.62 211.14C1089.29 211.012 1089.08 210.819 1088.99 210.562L1083.43 201.02C1083.27 200.672 1083.21 200.351 1083.24 200.057C1083.3 199.764 1083.45 199.489 1083.71 199.232L1089.51 194.695L1089.37 192L1089.51 189.305L1083.71 184.795C1083.45 184.52 1083.3 184.236 1083.24 183.942C1083.21 183.649 1083.27 183.328 1083.43 182.98L1088.99 173.437C1089.08 173.181 1089.29 172.988 1089.62 172.86C1089.97 172.732 1090.32 172.75 1090.67 172.915L1097.49 175.637C1099.05 174.427 1100.59 173.52 1102.13 172.915L1103.18 165.71C1103.18 165.362 1103.31 165.077 1103.56 164.857C1103.82 164.656 1104.11 164.555 1104.44 164.555H1115.55C1115.88 164.555 1116.18 164.656 1116.43 164.857C1116.69 165.077 1116.82 165.362 1116.82 165.71L1117.86 172.915C1119.4 173.52 1120.95 174.427 1122.51 175.637L1129.33 172.915C1129.68 172.75 1130.03 172.732 1130.38 172.86C1130.71 172.988 1130.92 173.181 1131.01 173.437L1136.56 182.98C1136.73 183.328 1136.79 183.649 1136.76 183.942C1136.7 184.236 1136.55 184.52 1136.29 184.795L1130.49 189.305L1130.62 192L1130.49 194.695L1136.29 199.232C1136.55 199.489 1136.7 199.764 1136.76 200.057C1136.79 200.351 1136.73 200.672 1136.56 201.02L1131.01 210.562C1130.92 210.819 1130.71 211.012 1130.38 211.14C1130.03 211.268 1129.68 211.25 1129.33 211.085L1122.51 208.362C1120.95 209.572 1119.4 210.48 1117.86 211.085L1116.82 218.29C1116.82 218.638 1116.69 218.922 1116.43 219.142C1116.18 219.344 1115.88 219.445 1115.55 219.445ZM1112.06 169.945H1107.94L1106.92 177.177C1103.56 177.856 1100.77 179.487 1098.53 182.072L1091.96 179.24L1089.9 182.842L1095.7 187.105C1094.58 190.368 1094.58 193.632 1095.7 196.895L1089.9 201.295L1091.96 204.76L1098.67 201.927C1100.89 204.512 1103.64 206.144 1106.92 206.822L1107.94 214.055H1112.06L1113.11 206.822C1116.37 206.144 1119.12 204.512 1121.36 201.927L1128.04 204.76L1130.1 201.295L1124.3 197.032C1125.42 193.677 1125.42 190.368 1124.3 187.105L1130.1 182.842L1128.04 179.24L1121.47 182.072C1119.23 179.487 1116.44 177.856 1113.11 177.177L1112.06 169.945Z"/>
+      </svg></button>
+
+  <button class="nav-btn nav-prev" aria-label="Previous month"><svg class="vec" style="left:18.30px;top:18.57px;width:6.30px;height:9.60px" viewBox="102.90 373.70 18.90 28.80" aria-hidden="true">
+      <path fill="#0B6B4F" d="M117.3 402.5L102.9 388.1L117.3 373.7L121.8 378.17L111.54 388.1L121.8 398.03L117.3 402.5Z"/>
+      </svg></button>
+  <button class="nav-btn nav-next" aria-label="Next month"><svg class="vec" style="left:19.15px;top:18.57px;width:6.30px;height:9.60px" viewBox="1113.45 373.70 18.90 28.80" aria-hidden="true">
+      <path fill="#0B6B4F" d="M1117.92 402.5L1113.45 398.03L1123.68 388.1L1113.45 378.17L1117.92 373.7L1132.35 388.1L1117.92 402.5Z"/>
+      </svg></button>
+  <span class="abs t-month js-month-year">November 2026</span>
+  <span class="abs t-thismonth">This month</span>
+
+  <div class="abs seg-card"></div>
+  <div class="abs seg-active">Overview</div>
+  <div class="abs seg-idle seg-reports">Reports</div>
+  <div class="abs seg-idle seg-entries">Entries</div>
+  <div class="abs seg-idle seg-statements">Statements</div>
+
+  <div class="abs card-spent"></div>
+  <span class="abs t-spent-label">Spent this month</span>
+  <div class="abs pill-left">&#8377;0 left</div>
+  <span class="abs t-zero">&#8377;0</span>
+  <span class="abs t-last7">Last 7 days</span>
+
+  <div class="abs card-day"></div>
+  <span class="abs t-daybyday">Day by day</span>
+  <p class="abs t-para">The bar shows how much of each day&rsquo;s limit was used. Credit card spending is listed but not taken from the day. Tap a day to see what was spent and what carries over.</p>
+
+  <nav class="abs dock" aria-label="Bottom navigation">
+    <button class="dock-btn" style="left:24px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Today"><svg class="vec" style="left:8.36px;top:22.21px;width:18.77px;height:16.82px" viewBox="145.09 2541.62 56.32 50.45" aria-hidden="true">
+      <path fill="#F2F4F3" d="M185.694 2541.79C187.875 2541.62 189.842 2542.21 191.594 2543.56C193.704 2545.24 194.794 2547.62 194.866 2550.72V2551.98L195.241 2552.11C197.851 2552.68 199.657 2554.18 200.658 2556.62C201.07 2557.46 201.302 2558.4 201.356 2559.46C201.392 2560.5 201.409 2564.66 201.409 2571.96C201.409 2580.75 201.365 2585.4 201.275 2585.9C200.524 2588.58 198.897 2590.43 196.394 2591.45C195.626 2591.77 194.428 2591.96 192.801 2592.02C191.174 2592.05 184.657 2592.07 173.25 2592.07C161.861 2592.07 155.344 2592.05 153.7 2592.02C152.073 2591.96 150.884 2591.77 150.133 2591.45C147.612 2590.43 145.976 2588.58 145.225 2585.9C145.136 2585.4 145.091 2580.06 145.091 2569.89C145.091 2559.7 145.171 2554.35 145.332 2553.85C146.101 2550.92 147.862 2548.95 150.615 2547.95C151.116 2547.77 157.025 2546.73 168.342 2544.82C179.66 2542.88 185.444 2541.87 185.694 2541.79ZM188.349 2546.18C187.669 2545.93 186.615 2545.9 185.184 2546.08C183.772 2546.24 178.372 2547.11 168.986 2548.7C157.758 2550.64 152.055 2551.68 151.876 2551.84L151.5 2551.98L152.01 2551.84C152.421 2551.84 158.956 2551.84 171.614 2551.84H190.736V2550.34C190.736 2549.41 190.611 2548.74 190.36 2548.33C189.931 2547.4 189.261 2546.68 188.349 2546.18ZM194.758 2556.13C194.329 2555.95 187.16 2555.86 173.25 2555.86H152.251L151.635 2556.13C150.294 2556.71 149.498 2557.66 149.248 2559C149.158 2559.59 149.114 2563.97 149.114 2572.14C149.114 2580.31 149.158 2584.61 149.248 2585.04C149.569 2586.29 150.401 2587.22 151.742 2587.81L152.385 2588.05H173.25H194.115L194.758 2587.81C196.171 2587.22 197.002 2586.25 197.253 2584.91C197.342 2584.5 197.387 2580.18 197.387 2571.96C197.387 2563.75 197.342 2559.43 197.253 2559C196.931 2557.59 196.099 2556.63 194.758 2556.13ZM186.445 2568.07C187.285 2567.82 188.17 2567.9 189.1 2568.31C190.602 2569.06 191.353 2570.28 191.353 2571.96C191.353 2572.96 191.022 2573.84 190.36 2574.61C189.431 2575.61 188.313 2576.07 187.008 2575.98C185.721 2575.89 184.693 2575.26 183.924 2574.1C183.513 2573.42 183.307 2572.58 183.307 2571.58C183.468 2569.74 184.514 2568.57 186.445 2568.07Z"/>
+      </svg></button>
+    <button class="dock-btn" style="left:100px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Add payment"><svg class="vec" style="left:8.55px;top:24.25px;width:13.41px;height:13.43px" viewBox="373.64 2547.75 40.23 40.30" aria-hidden="true">
+      <path fill="#F2F4F3" d="M392.758 2548.19C393.169 2547.85 393.643 2547.75 394.18 2547.87C394.734 2548.02 395.181 2548.34 395.521 2548.84C395.521 2548.84 395.601 2548.96 395.762 2549.21V2557.5V2565.92H404.049H412.362L412.872 2566.19C413.534 2566.6 413.864 2567.18 413.864 2567.93C413.864 2568.68 413.534 2569.27 412.872 2569.7C412.872 2569.7 412.738 2569.78 412.47 2569.94H404.183H395.762V2578.37V2586.68L395.521 2587.05C395.091 2587.72 394.501 2588.05 393.75 2588.05C393 2588.05 392.41 2587.72 391.98 2587.05C391.98 2587.05 391.9 2586.93 391.739 2586.68V2578.37V2569.94H383.318H375.031L374.656 2569.7C373.976 2569.27 373.637 2568.68 373.637 2567.93C373.637 2567.18 373.932 2566.64 374.522 2566.3C374.522 2566.3 374.692 2566.17 375.031 2565.92H383.318H391.739V2557.5V2549.21L391.98 2548.84C392.159 2548.59 392.419 2548.37 392.758 2548.19Z"/>
+      </svg></button>
+    <button class="dock-btn fab" aria-label="Confirm today"><svg class="vec" style="left:18.70px;top:23.19px;width:25.68px;height:16.60px" viewBox="579.60 2492.07 77.03 49.80" aria-hidden="true">
+      <path fill="#111816" d="M636.359 2492.41C637.48 2492.07 638.395 2492.3 639.102 2493.1C640.004 2494 640.174 2494.97 639.614 2495.99C639.492 2496.33 635.542 2500.99 627.765 2509.96C619.988 2518.93 615.928 2523.59 615.587 2523.93C614.904 2524.39 614.136 2524.52 613.283 2524.3C612.43 2524.05 611.808 2523.59 611.418 2522.91C611.003 2522.22 611.028 2521.48 611.491 2520.68C611.613 2520.33 615.55 2515.68 623.303 2506.71C631.081 2497.73 635.14 2493.08 635.481 2492.74C635.725 2492.64 636.018 2492.53 636.359 2492.41ZM652.962 2492.41C654.23 2492.07 655.205 2492.35 655.888 2493.25C656.57 2494.27 656.631 2495.31 656.07 2496.36C655.827 2496.58 649.22 2504.08 636.249 2518.88C623.279 2533.68 616.745 2541.14 616.647 2541.26C615.94 2541.61 615.197 2541.65 614.417 2541.41C614.075 2541.31 611.016 2538.4 605.237 2532.67C599.459 2526.97 596.509 2523.94 596.387 2523.6C595.949 2522.8 595.949 2521.99 596.387 2521.19C596.851 2520.41 597.545 2519.9 598.472 2519.65C599.155 2519.65 599.837 2519.91 600.52 2520.42C601.203 2520.93 603.543 2523.25 607.541 2527.37L615.075 2534.76L615.587 2534.39C615.928 2534.05 622.072 2527.03 634.018 2513.32C645.965 2499.6 652.06 2492.69 652.304 2492.59C652.523 2492.47 652.743 2492.41 652.962 2492.41ZM581.138 2520.02C581.82 2519.65 582.564 2519.65 583.368 2520.02C583.71 2520.11 586.684 2522.94 592.292 2528.5C597.899 2534.04 600.873 2537.03 601.215 2537.5C601.775 2538.52 601.654 2539.55 600.849 2540.57C600.044 2541.59 599.081 2541.87 597.96 2541.41C597.619 2541.31 594.559 2538.38 588.781 2532.6C583.003 2526.82 580.028 2523.8 579.858 2523.53C579.687 2523.24 579.602 2522.86 579.602 2522.39C579.602 2521.93 579.711 2521.53 579.931 2521.19C580.175 2520.63 580.577 2520.24 581.138 2520.02Z"/>
+      </svg></button>
+    <span class="fab-badge">358</span>
+    <button class="dock-btn pill-ledger" aria-label="Ledger">
+      <svg class="vec" style="left:11.28px;top:15.22px;width:20.11px;height:17.49px" viewBox="771.83 2541.67 60.34 52.46" aria-hidden="true">
+      <path fill="#111816" d="M775.102 2541.92C775.513 2541.83 776.309 2541.78 777.489 2541.78C786.625 2542.04 793.329 2543.59 797.603 2546.45C798.264 2546.86 799.042 2547.49 799.936 2548.33C800.812 2549.17 801.375 2549.79 801.625 2550.21C801.876 2550.55 802.001 2550.72 802.001 2550.72C802.001 2550.72 802.126 2550.55 802.376 2550.21C802.627 2549.79 803.19 2549.17 804.066 2548.33C804.96 2547.49 805.737 2546.86 806.399 2546.45C809.832 2544.18 814.865 2542.71 821.498 2542.05C825.181 2541.71 827.603 2541.67 828.765 2541.92C829.856 2542.08 830.741 2542.63 831.42 2543.55C831.832 2544.06 832.064 2544.98 832.118 2546.32C832.154 2547.66 832.171 2553.52 832.171 2563.91C832.171 2574.05 832.154 2579.83 832.118 2581.26C832.064 2582.69 831.876 2583.66 831.555 2584.16C831.125 2584.75 830.598 2585.2 829.972 2585.53C829.347 2585.87 828.274 2586.04 826.754 2586.04C820.568 2586.04 815.464 2586.71 811.441 2588.05C808.759 2588.89 806.453 2590.35 804.522 2592.44C803.592 2593.29 802.984 2593.79 802.698 2593.95C802.394 2594.13 801.956 2594.13 801.384 2593.95C801.134 2593.88 800.499 2593.37 799.48 2592.44C798.067 2590.94 796.521 2589.77 794.84 2588.93C791.068 2587.18 785.534 2586.26 778.24 2586.17C775.898 2586.08 774.431 2585.87 773.841 2585.53C773.18 2585.11 772.679 2584.57 772.34 2583.89C772.089 2583.39 771.937 2582.39 771.884 2580.89C771.848 2579.38 771.83 2573.68 771.83 2563.78C771.83 2553.48 771.848 2547.66 771.884 2546.32C771.937 2544.98 772.17 2544.06 772.581 2543.55C773.26 2542.63 774.101 2542.08 775.102 2541.92ZM780.01 2545.94C778.83 2545.85 777.82 2545.81 776.979 2545.81H775.853V2563.91V2582.01H776.604C777.194 2582.1 777.927 2582.15 778.803 2582.15C779.679 2582.15 780.877 2582.19 782.397 2582.28C789.763 2582.78 795.296 2584.25 798.997 2586.68L799.989 2587.3V2571.71C799.989 2562.99 799.971 2558.08 799.936 2556.99C799.882 2555.9 799.65 2554.94 799.238 2554.12C798.648 2552.94 797.853 2551.89 796.852 2550.96C793.669 2548.11 788.055 2546.44 780.01 2545.94ZM828.149 2582.01V2563.91V2545.81H826.647C823.786 2545.9 820.935 2546.15 818.092 2546.56C811.137 2547.65 806.694 2550.17 804.763 2554.12C804.352 2554.94 804.119 2555.9 804.066 2556.99C804.03 2558.08 804.012 2562.99 804.012 2571.71C804.012 2571.71 804.012 2576.91 804.012 2587.3L805.031 2586.68C807.624 2585 810.887 2583.78 814.82 2583.03C818.342 2582.44 821.784 2582.15 825.145 2582.15C826.057 2582.15 826.808 2582.1 827.398 2582.01C827.398 2582.01 827.648 2582.01 828.149 2582.01Z"/>
+      </svg>
+      <span class="lbl">Ledger</span>
+    </button>
+    <button class="dock-btn" style="left:326px;top:0;width:63px;height:62px;display:flex;align-items:center;justify-content:center" aria-label="Scan"><svg class="vec" style="left:14.42px;top:21.64px;width:18.83px;height:18.76px" viewBox="1069.25 2539.91 56.50 56.27" aria-hidden="true">
+      <path fill="#F2F4F3" d="M1072.1 2540.04C1072.35 2539.95 1075.83 2539.91 1082.54 2539.91H1092.59L1093.1 2540.15C1094.03 2540.58 1094.7 2541.21 1095.11 2542.05L1095.35 2542.8V2552.86V2562.92L1095.11 2563.53C1094.7 2564.46 1094.03 2565.13 1093.1 2565.55L1092.48 2565.79H1082.43H1072.37L1071.73 2565.55C1070.39 2564.96 1069.59 2563.91 1069.34 2562.41C1069.34 2561.98 1069.34 2558.81 1069.34 2552.91C1069.34 2547.01 1069.34 2543.81 1069.34 2543.29C1069.59 2541.7 1070.51 2540.61 1072.1 2540.04ZM1102.27 2539.91C1102.52 2539.91 1106 2539.91 1112.71 2539.91H1122.76L1123.41 2540.15C1124.66 2540.83 1125.41 2541.87 1125.66 2543.29C1125.66 2543.81 1125.66 2547.01 1125.66 2552.91C1125.66 2558.81 1125.66 2561.98 1125.66 2562.41C1125.41 2563.84 1124.66 2564.88 1123.41 2565.55L1122.66 2565.79H1112.6H1102.54L1101.9 2565.55C1100.99 2565.13 1100.32 2564.46 1099.89 2563.53L1099.65 2562.92V2552.86V2542.8L1099.89 2542.16C1100.05 2541.75 1100.26 2541.42 1100.53 2541.17C1101.03 2540.58 1101.61 2540.16 1102.27 2539.91ZM1091.47 2561.9V2552.86V2543.8H1082.43H1073.36V2552.86V2561.9H1082.43H1091.47ZM1121.64 2561.9V2552.86V2543.8H1112.6H1103.53V2552.86V2561.9H1112.6H1121.64ZM1077.9 2547.95C1077.97 2547.86 1079.48 2547.82 1082.43 2547.82H1086.93L1087.2 2548.19L1087.44 2548.46V2552.86V2557.26L1087.07 2557.5L1086.83 2557.88H1082.43C1079.48 2557.88 1077.97 2557.83 1077.9 2557.74C1077.56 2557.58 1077.39 2555.97 1077.39 2552.91C1077.39 2549.86 1077.56 2548.2 1077.9 2547.95ZM1107.56 2548.46L1107.8 2548.19L1108.07 2547.82H1112.46C1115.49 2547.82 1117.03 2547.86 1117.1 2547.95C1117.44 2548.2 1117.61 2549.86 1117.61 2552.91C1117.61 2555.97 1117.44 2557.58 1117.1 2557.74C1117.03 2557.83 1115.53 2557.88 1112.6 2557.88H1108.17L1107.93 2557.5L1107.56 2557.26V2552.86V2548.46ZM1072.24 2570.08C1072.49 2569.99 1075.92 2569.94 1082.54 2569.94L1092.48 2570.08L1093.1 2570.32C1094.03 2570.75 1094.7 2571.42 1095.11 2572.33L1095.35 2572.97V2583.03V2593.09L1095.11 2593.84C1094.61 2594.68 1093.99 2595.31 1093.24 2595.72C1092.56 2596.06 1088.78 2596.18 1081.92 2596.09H1072.61L1071.86 2595.85C1070.86 2595.35 1070.1 2594.59 1069.58 2593.57L1069.34 2592.82V2583.51C1069.25 2576.65 1069.38 2572.89 1069.72 2572.22C1070.22 2571.2 1071.06 2570.49 1072.24 2570.08ZM1099.51 2570.59L1099.89 2570.21L1100.13 2569.94H1103.53H1106.94L1107.18 2570.21L1107.56 2570.45V2573.97V2577.37L1107.18 2577.61L1106.94 2577.99H1103.53H1100.02L1099.75 2577.61L1099.51 2577.37V2573.97V2570.59ZM1119.62 2570.45L1120 2570.21C1120.16 2570.03 1121.05 2569.94 1122.66 2569.94C1124.25 2569.94 1125.12 2570.03 1125.28 2570.21C1125.62 2570.46 1125.75 2571.51 1125.66 2573.35V2575.36L1125.28 2575.74L1124.91 2575.98H1122.76C1121.26 2575.98 1120.42 2575.93 1120.24 2575.84C1119.83 2575.68 1119.62 2574.68 1119.62 2572.84V2570.45ZM1091.47 2592.07V2583.03V2573.97H1082.43H1073.36V2583.03V2592.07H1082.43H1091.47ZM1077.9 2578.12C1077.97 2578.03 1079.48 2577.99 1082.43 2577.99H1086.83L1087.07 2578.26L1087.44 2578.63V2583.03C1087.44 2585.96 1087.4 2587.47 1087.31 2587.54C1087.15 2587.88 1085.52 2588.05 1082.43 2588.05C1079.75 2588.05 1078.27 2588 1078 2587.91C1077.68 2587.84 1077.49 2587.57 1077.44 2587.11C1077.4 2586.64 1077.39 2585.28 1077.39 2583.03C1077.39 2579.92 1077.56 2578.28 1077.9 2578.12ZM1107.56 2578.63L1107.93 2578.26L1108.17 2577.99H1112.6C1115.53 2577.99 1117.03 2578.03 1117.1 2578.12C1117.44 2578.28 1117.61 2579.92 1117.61 2583.03C1117.61 2585.28 1117.6 2586.64 1117.56 2587.11C1117.51 2587.57 1117.32 2587.84 1117 2587.91C1116.75 2588 1115.28 2588.05 1112.6 2588.05C1109.49 2588.05 1107.85 2587.88 1107.69 2587.54C1107.6 2587.47 1107.56 2585.96 1107.56 2583.03V2578.63ZM1118.12 2588.18C1118.19 2588.09 1119.37 2588.05 1121.64 2588.05C1123.91 2588.05 1125.08 2588.09 1125.15 2588.18C1125.49 2588.43 1125.66 2589.73 1125.66 2592.07C1125.66 2594.09 1125.61 2595.23 1125.52 2595.48C1125.45 2595.8 1125.2 2595.98 1124.77 2596.04C1124.36 2596.07 1123.32 2596.09 1121.64 2596.09C1119.96 2596.09 1118.91 2596.07 1118.5 2596.04C1118.07 2595.98 1117.82 2595.8 1117.75 2595.48C1117.66 2595.23 1117.61 2594.09 1117.61 2592.07C1117.61 2589.73 1117.78 2588.43 1118.12 2588.18ZM1100.02 2590.19C1100.27 2590.1 1101.07 2590.06 1102.41 2590.06C1104.25 2590.06 1105.25 2590.23 1105.41 2590.57C1105.5 2590.82 1105.55 2591.69 1105.55 2593.2C1105.55 2593.2 1105.55 2593.91 1105.55 2595.34L1105.3 2595.72L1104.93 2596.09H1102.92C1101.15 2596.18 1100.14 2596.12 1099.89 2595.9C1099.64 2595.69 1099.51 2594.79 1099.51 2593.2C1099.51 2591.6 1099.56 2590.73 1099.65 2590.57C1099.72 2590.41 1099.84 2590.28 1100.02 2590.19Z"/>
+      </svg></button>
+  </nav>
+  <div class="abs home-ind"></div>
+</div></div></div></div></div></div>
   </div>
   <div class="track"><div class="chapters"><section class="chapter" id="day-1" data-i="1" data-n="2"><p class="stamp">Sunday, 1 November · 9:02 am</p><h2>Salary day.</h2><p class="para"><span class="v-fam"><span class="v-name">The <span class="fam">Holy</span> family's</span><span class="v-you">Your family's</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span>'s</span><span class="v-you">Your</span></span> salary lands: <b>₹65,000</b>. For about an hour, the month feels enormous.</p></section><section class="chapter" id="day-2" data-i="2" data-n="3"><p class="stamp">Sunday, 1 November · evening</p><h2>Then it scatters.</h2><p class="para">Rent <b>₹18,000</b>. Home-loan EMI <b>₹7,000</b>. School fee <b>₹2,800</b>. By night, <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family has</span><span class="v-you">your family has</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span> has</span><span class="v-you">you have</span></span> <b>₹37,200</b> left for thirty days. Is that a lot? Nobody can say.</p></section><section class="chapter" id="day-3" data-i="3" data-n="6"><p class="stamp">Tuesday, 3 November · 8:40 pm</p><h2><span class="v-fam">“Can we order dinner tonight?”</span><span class="v-solo">“Can I order dinner tonight?”</span></h2><p class="para">It's the question everyone asks, and the bank app can't answer it. It only knows the balance, not what the rest of the month still needs.</p></section><section class="chapter" id="day-4" data-i="4" data-n="6"><p class="stamp">Same evening · 8:41 pm</p><h2>Ruppy already knows.</h2><p class="para">₹37,200 shared across 30 days is <b>₹1,240 a day</b>. <span class="v-fam"><span class="v-name">The <span class="fam">Holy</span> family has</span><span class="v-you">Your family has</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span> has</span><span class="v-you">You have</span></span> spent ₹470 today, so <b>₹770 is left</b>. A ₹600 dinner fits. Order it.</p></section><section class="chapter" id="day-5" data-i="5" data-n="6"><p class="stamp">Same evening · 9:15 pm</p><h2>The bank texts. Ruppy reads it.</h2><p class="para">Ruppy reads the payment SMS on the phone and lines it up for review. Nothing counts until someone taps OK, and the message never leaves the phone. No bank login.</p></section><section class="chapter" id="day-6" data-i="6" data-n="13"><p class="stamp">Tuesday, 10 November</p><h2>A ₹600 slip.</h2><p class="para">A wedding gift costs more than planned. No red alerts, no guilt. With 20 days left, tomorrow's limit just drops by <b>₹30 a day</b>.</p></section><section class="chapter" id="day-7" data-i="7" data-n="18"><p class="stamp">Sunday, 15 November</p><h2><span class="v-fam">Everyone sees the same number.</span><span class="v-solo">Add family later, if you want.</span></h2><p class="para"><span class="v-fam">You add the Fresh Mart groceries on your phone; Arjun adds his on his. One budget for the whole <span class="v-fam"><span class="v-name"><span class="fam">Holy</span> family</span><span class="v-you">family</span></span><span class="v-solo"><span class="fam">Holy</span> family</span>, encrypted on the phone before it's shared.</span><span class="v-solo">On your own, Ruppy is a personal budget. When you're ready, invite a partner or a parent: one shared budget, encrypted on the phone before it's shared.</span></p></section><section class="chapter" id="day-8" data-i="8" data-n="33"><p class="stamp">Monday, 30 November</p><h2>Month-end. It matches the bank.</h2><p class="para">Every day explains itself, and <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family's</span><span class="v-you">your family's</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span>'s</span><span class="v-you">your</span></span> balance matches the bank to the rupee. Left over: <b>₹2,350</b>. Into savings it goes.</p></section></div>
     <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
  </div>
 </div>
 
-<section class="recap" id="features"><h2>Everything <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family</span><span class="v-you">your family</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span></span><span class="v-you">you</span></span> used this month.</h2><p class="recap-sub">Tap one to see the day it happened.</p><ol class="used"><li><a href="#day-2"><span class="f-day">1 Nov</span><b>Fixed bills set aside</b><span class="f-line">Rent, EMIs and fees are kept aside before the month is shared out.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-4"><span class="f-day">3 Nov</span><b>Today's limit</b><span class="f-line">The month's money shared across its days, updated with every payment.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-5"><span class="f-day">3 Nov</span><b>Review before it counts</b><span class="f-line">Payments from bank SMS and UPI app notifications wait for your OK.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-6"><span class="f-day">10 Nov</span><b>Calm overspending</b><span class="f-line">Over today? It's spread as a small cut over the days left. Spend less, and it carries to tomorrow.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-7"><span class="f-day">15 Nov</span><b>Family sharing</b><span class="f-line">Optional. One budget on every phone, with roles for partners and children, encrypted on the phone.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-8"><span class="f-day">30 Nov</span><b>Month-end check</b><span class="f-line">Confirm each balance against the bank, and add any gap in one tap.</span><span class="f-go" aria-hidden="true">↑</span></a></li></ol><h3 class="more-h">And what the story didn't get to</h3><ul class="more"><li><b>Cards and due dates</b><span>Card cycles, bills and due tags from your SMS, so no due date slips by.</span></li><li><b>Bill reminders</b><span>Fees, insurance and EMIs, with a reminder on the day.</span></li><li><b>Statement import</b><span>Bank and card statement PDFs, read on the phone. The password is never saved.</span></li><li><b>Scan and pay</b><span>Scan a UPI QR, see today's limit, then pay in your UPI app.</span></li><li><b>Home-screen widget</b><span>Today's limit without opening the app.</span></li><li><b>Month starts on payday</b><span>Start the month on salary day instead of the 1st.</span></li><li><b>Daily backup</b><span>A copy saved in Downloads every day, ready to restore after a reinstall.</span></li></ul></section><section class="how" id="how"><h2>How it works, in three steps</h2><div class="how-grid"><div class="calc" aria-label="Example: ₹65,000 income minus ₹27,800 fixed bills, shared across 30 days, is ₹1,240 for today."><small>Today's limit</small><b class="calc-n">₹1,240</b><dl><div><dt>Money in</dt><dd>₹65,000</dd></div><div><dt>Fixed bills</dt><dd>− ₹27,800</dd></div><div><dt>Shared across</dt><dd>30 days</dd></div></dl><p class="calc-carry">Spend less today, and it carries to tomorrow: ₹1,240 − ₹1,090 spent = <b>₹150 carried over</b>.</p></div><ol class="hw"><li><span class="hw-n">1</span><div><b>Money in</b><p>Salary and any other income go into the month.</p></div></li><li><span class="hw-n">2</span><div><b>Bills set aside</b><p>Rent, EMIs and subscriptions are kept aside first.</p></div></li><li><span class="hw-n">3</span><div><b>Today's limit</b><p>What's left is shared across the days of the month.</p></div></li></ol></div></section><section class="why" id="why"><h2>We read 1,185 reviews of six budget apps.<br><span>Then we fixed what people hated.</span></h2><div class="why-stats"><div class="why-stat"><b>1,185</b><span>reviews of six budget apps read</span><p>Before writing a line of code.</p></div><div class="why-stat"><b>178</b><span>about bank sync breaking</span><p>Ruppy reads your bank’s SMS. There is no bank login to break.</p></div><div class="why-stat"><b>157</b><span>about paywalls and subscriptions</span><p>Ruppy is free, with no ads.</p></div><div class="why-stat"><b>123</b><span>about data lost after updates</span><p>Your budget is saved on your phone and backed up every day.</p></div></div><p class="why-note">App Store India reviews, collected in October 2026.</p></section><section class="priv" id="privacy"><h2>Private by design</h2><div class="priv-grid"><article class="pcard"><h3>Stays on your phone</h3><ul><li>Use it without an account. Nothing leaves your phone.</li><li>SMS are read on your phone and never uploaded.</li><li>Family sharing is encrypted on your phone first, so we can't read it.</li><li>No ads, no tracking, never sold.</li></ul></article><article class="pcard"><h3>Nothing counts until you say OK</h3><p>Every payment Ruppy finds waits in Review. You add it, or ignore it.</p><div class="rv" aria-hidden="true"><div class="rv-row"><div><b>Tea Shop</b><small>Bank SMS · HDFC ••1234</small></div><span>₹120</span></div><div class="rv-btns"><span>Ignore</span><span class="on">Add expense</span></div><div class="rv-row dim"><div><b>Green Grocers</b><small>UPI app · waiting for the bank SMS</small></div><span>₹640</span></div></div></article></div></section><section class="faq" id="faq"><h2>Questions <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family</span><span class="v-you">your family</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span></span><span class="v-you">you</span></span> might have</h2><div class="qs"><details class="q"><summary>Is Ruppy free?</summary><p>Yes. Free for everyone, with no ads and no subscriptions.</p></details><details class="q"><summary>Do I need a family to use Ruppy?</summary><p>No. Ruppy works as a personal budget for one person. Family sharing is optional, and you can add family members any time.</p></details><details class="q"><summary>Does it need my bank login?</summary><p>No. Ruppy reads the payment SMS your bank already sends you, on your phone. Nothing counts until you approve it in Review.</p></details><details class="q"><summary>Which banks and UPI apps does it work with?</summary><p>Any bank that sends payment SMS. With notification access on, it also catches payments from GPay, PhonePe, Paytm, BHIM, CRED and Amazon Pay.</p></details><details class="q"><summary>Is my data uploaded?</summary><p>Not unless you choose family sharing. Choose “Continue on this phone only” and nothing leaves your phone. With family sharing, your budget is encrypted on your phone before it is sent, so we can’t read it. SMS text is never uploaded.</p></details><details class="q"><summary>When can I get it?</summary><p>Ruppy is coming soon to Google Play, for Android.</p></details></div><p class="faq-mail">Something else? Write to <a href="mailto:designabbey.studio@gmail.com">designabbey.studio@gmail.com</a>.</p></section>
+<section class="recap" id="features"><h2>Everything <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family</span><span class="v-you">your family</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span></span><span class="v-you">you</span></span> used this month.</h2><p class="recap-sub">Tap one to see the day it happened.</p><ol class="used"><li><a href="#day-2"><span class="f-day">1 Nov</span><b>Fixed bills set aside</b><span class="f-line">Rent, EMIs and fees are kept aside before the month is shared out.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-4"><span class="f-day">3 Nov</span><b>Today's limit</b><span class="f-line">The month's money shared across its days, updated with every payment.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-5"><span class="f-day">3 Nov</span><b>Review before it counts</b><span class="f-line">Payments from bank SMS and UPI app notifications wait for your OK.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-6"><span class="f-day">10 Nov</span><b>Calm overspending</b><span class="f-line">Over today? It's spread as a small cut over the days left. Spend less, and it carries to tomorrow.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-7"><span class="f-day">15 Nov</span><b>Family sharing</b><span class="f-line">Optional. One budget on every phone, with roles for partners and children, encrypted on the phone.</span><span class="f-go" aria-hidden="true">↑</span></a></li><li><a href="#day-8"><span class="f-day">30 Nov</span><b>Month-end check</b><span class="f-line">Confirm each balance against the bank, and add any gap in one tap.</span><span class="f-go" aria-hidden="true">↑</span></a></li></ol><h3 class="more-h">And what the story didn't get to</h3><ul class="more"><li><b>Cards and due dates</b><span>Card cycles, bills and due tags from your SMS, so no due date slips by.</span></li><li><b>Bill reminders</b><span>Fees, insurance and EMIs, with a reminder on the day.</span></li><li><b>Statement import</b><span>Bank and card statement PDFs, read on the phone. The password is never saved.</span></li><li><b>Scan and pay <i class="early-chip">early stage</i></b><span>Scan a UPI QR, see today’s limit, then pay in your UPI app. Still being built — join early access to try it first.</span></li><li><b>Home-screen widget</b><span>Today's limit without opening the app.</span></li><li><b>Month starts on payday</b><span>Start the month on salary day instead of the 1st.</span></li><li><b>Daily backup</b><span>A copy saved in Downloads every day, ready to restore after a reinstall.</span></li></ul></section><section class="how" id="how"><h2>How it works, in three steps</h2><div class="how-grid"><div class="calc" aria-label="Example: ₹65,000 income minus ₹27,800 fixed bills, shared across 30 days, is ₹1,240 for today."><small>Today's limit</small><b class="calc-n">₹1,240</b><dl><div><dt>Money in</dt><dd>₹65,000</dd></div><div><dt>Fixed bills</dt><dd>− ₹27,800</dd></div><div><dt>Shared across</dt><dd>30 days</dd></div></dl><p class="calc-carry">Spend less today, and it carries to tomorrow: ₹1,240 − ₹1,090 spent = <b>₹150 carried over</b>.</p></div><ol class="hw"><li><span class="hw-n">1</span><div><b>Money in</b><p>Salary and any other income go into the month.</p></div></li><li><span class="hw-n">2</span><div><b>Bills set aside</b><p>Rent, EMIs and subscriptions are kept aside first.</p></div></li><li><span class="hw-n">3</span><div><b>Today's limit</b><p>What's left is shared across the days of the month.</p></div></li></ol></div></section><section class="why" id="why"><h2>We read 1,185 reviews of six budget apps.<br><span>Then we fixed what people hated.</span></h2><div class="why-stats"><div class="why-stat"><b>1,185</b><span>reviews of six budget apps read</span><p>Before writing a line of code.</p></div><div class="why-stat"><b>178</b><span>about bank sync breaking</span><p>Ruppy reads your bank’s SMS. There is no bank login to break.</p></div><div class="why-stat"><b>157</b><span>about paywalls and subscriptions</span><p>Ruppy is free, with no ads.</p></div><div class="why-stat"><b>123</b><span>about data lost after updates</span><p>Your budget is saved on your phone and backed up every day.</p></div></div><p class="why-note">App Store India reviews, collected in October 2026.</p></section><section class="priv" id="privacy"><h2>Private by design</h2><div class="priv-grid"><article class="pcard"><h3>Stays on your phone</h3><ul><li>Use it without an account. Nothing leaves your phone.</li><li>SMS are read on your phone and never uploaded.</li><li>Family sharing is encrypted on your phone first, so we can't read it.</li><li>No ads, no tracking, never sold.</li></ul></article><article class="pcard"><h3>Nothing counts until you say OK</h3><p>Every payment Ruppy finds waits in Review. You add it, or ignore it.</p><div class="rv" aria-hidden="true"><div class="rv-row"><div><b>Tea Shop</b><small>Bank SMS · HDFC ••1234</small></div><span>₹120</span></div><div class="rv-btns"><span>Ignore</span><span class="on">Add expense</span></div><div class="rv-row dim"><div><b>Green Grocers</b><small>UPI app · waiting for the bank SMS</small></div><span>₹640</span></div></div></article></div></section><section class="faq" id="faq"><h2>Questions <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family</span><span class="v-you">your family</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span></span><span class="v-you">you</span></span> might have</h2><div class="qs"><details class="q"><summary>Is Ruppy free?</summary><p>Yes. Free for everyone, with no ads and no subscriptions.</p></details><details class="q"><summary>Do I need a family to use Ruppy?</summary><p>No. Ruppy works as a personal budget for one person. Family sharing is optional, and you can add family members any time.</p></details><details class="q"><summary>Does it need my bank login?</summary><p>No. Ruppy reads the payment SMS your bank already sends you, on your phone. Nothing counts until you approve it in Review.</p></details><details class="q"><summary>Which banks and UPI apps does it work with?</summary><p>Any bank that sends payment SMS. With notification access on, it also catches payments from GPay, PhonePe, Paytm, BHIM, CRED and Amazon Pay.</p></details><details class="q"><summary>Is my data uploaded?</summary><p>Not unless you choose family sharing. Choose “Continue on this phone only” and nothing leaves your phone. With family sharing, your budget is encrypted on your phone before it is sent, so we can’t read it. SMS text is never uploaded.</p></details><details class="q"><summary>When can I get it?</summary><p>Ruppy is in early access on Google Play, for Android. <a href="https://play.google.com/store/apps/details?id=com.designabbey.ruppy" target="_blank" rel="noopener">Get it here</a>.</p></details></div><p class="faq-mail">Something else? Write to <a href="mailto:designabbey.studio@gmail.com">designabbey.studio@gmail.com</a>.</p></section>
 <section class="ending">
   <div class="end-art" aria-hidden="true"><img class="pc ec1" data-speed="-.3" src="assets/ruppy-coin.png" alt=""><img class="pc ec2" data-speed="-.2" src="assets/ruppy-coin.png" alt=""><img class="pc ec3" data-speed="-.2" src="assets/ruppy-coin.png" alt=""></div>
   <img class="end-icon" src="assets/ruppy-app-icon.png" alt="The Ruppy app icon: Wally the wallet with a rupee coin">
   <h2>Next month, <span class="v-fam"><span class="v-name">the <span class="fam">Holy</span> family won't ask.</span><span class="v-you">your family won't ask.</span></span><span class="v-solo"><span class="v-name"><span class="fam">Holy</span> won't wonder.</span><span class="v-you">you won't wonder.</span></span><br><em><span class="v-fam">They'll just check.</span><span class="v-solo">Just check.</span></em></h2>
   <p class="end-q"><span class="v-fam">How much can we spend today?</span><span class="v-solo">How much can I spend today?</span></p>
   <ul class="facts"><li>For one person or a whole family</li><li>Free, no ads</li><li>No bank login</li><li>Your SMS stay on your phone</li><li>Works without an account</li></ul>
-  <p class="soon big">Coming soon to Google Play</p>
+  <p class="soon big">Now in early access on Google Play</p>
   <p class="end-line">Spend a little each day. Save the rest.</p>
   <p class="disclaimer-note">The story and its numbers are an example for illustrative purposes only. In the future, some features will be added and existing features refined.</p>
 </section>
 </main>
 
 <footer class="foot">
-  <a href="#features">Features</a><a href="#faq">FAQ</a>
-  <p>© 2026 Design Abbey Studio. The story above is one family's example month, shared for illustration. Ruppy keeps growing — features will be added and refined over time. Google Play is a trademark of Google LLC.</p>
+  <div class="foot-plate">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="foot-logo" href="#top"><img src="assets/ruppy-app-icon.png" alt=""><b>Ruppy</b></a>
+        <p>How much can we spend today? One calm number a day, for you or the whole family.</p>
+      </div>
+      <nav class="foot-col" aria-label="Explore">
+        <b>Explore</b>
+        <a href="#how">How it works</a>
+        <a href="#why">Why Ruppy</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <nav class="foot-col" aria-label="Legal">
+        <b>Legal</b>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of use</a>
+        <a href="delete-account.html">Delete your account</a>
+      </nav>
+      <div class="foot-col">
+        <b>Get the app</b>
+        <a class="foot-soon" href="https://play.google.com/store/apps/details?id=com.designabbey.ruppy" target="_blank" rel="noopener" aria-label="Get Ruppy on Google Play — now in early access (opens in a new tab)">Now in early access on Google Play<span aria-hidden="true">&nbsp;&#8599;</span></a>
+        <a class="foot-mail" href="mailto:designabbey.studio@gmail.com">designabbey.studio@gmail.com&nbsp;&#8599;</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 Design Abbey Studio. All rights reserved.</span>
+      <span class="foot-note">The story above is one family&rsquo;s example month, shared for illustration. Google Play is a trademark of Google LLC.</span>
+    </div>
+    <span class="foot-mark" aria-hidden="true">ruppy</span>
+    <div class="coin-rug" aria-hidden="true"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:-2.0%;bottom:-26px;width:41px;z-index:3;--rz:-1deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:2.2%;bottom:-27px;width:39px;z-index:3;--rz:4deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:6.4%;bottom:-25px;width:39px;z-index:2;--rz:1deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:10.7%;bottom:-26px;width:42px;z-index:3;--rz:13deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:14.7%;bottom:-25px;width:42px;z-index:2;--rz:9deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:18.2%;bottom:-28px;width:38px;z-index:4;--rz:-13deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:22.1%;bottom:-27px;width:41px;z-index:4;--rz:-7deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:25.8%;bottom:-24px;width:38px;z-index:4;--rz:-6deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:30.1%;bottom:-27px;width:44px;z-index:4;--rz:-7deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:34.3%;bottom:-24px;width:41px;z-index:4;--rz:7deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:38.1%;bottom:-26px;width:43px;z-index:2;--rz:10deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:41.5%;bottom:-28px;width:39px;z-index:3;--rz:-3deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:45.6%;bottom:-26px;width:41px;z-index:2;--rz:8deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:49.3%;bottom:-25px;width:39px;z-index:3;--rz:7deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:52.8%;bottom:-24px;width:39px;z-index:2;--rz:-1deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:56.7%;bottom:-25px;width:42px;z-index:4;--rz:-9deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:60.9%;bottom:-27px;width:39px;z-index:2;--rz:-3deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:65.2%;bottom:-27px;width:38px;z-index:4;--rz:-5deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:69.5%;bottom:-26px;width:39px;z-index:4;--rz:4deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:73.0%;bottom:-25px;width:44px;z-index:3;--rz:-14deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:77.0%;bottom:-26px;width:43px;z-index:2;--rz:-11deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:81.0%;bottom:-26px;width:39px;z-index:3;--rz:3deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:84.5%;bottom:-27px;width:42px;z-index:2;--rz:10deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:88.1%;bottom:-28px;width:39px;z-index:4;--rz:-7deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:91.7%;bottom:-28px;width:42px;z-index:2;--rz:5deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:95.5%;bottom:-24px;width:41px;z-index:2;--rz:-11deg"><img class="coin soft" src="assets/ruppy-coin.png" alt="" style="left:99.0%;bottom:-25px;width:44px;z-index:4;--rz:-3deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:-2.0%;bottom:-19px;width:55px;z-index:7;--rz:-9deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:2.4%;bottom:-18px;width:49px;z-index:7;--rz:4deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:6.7%;bottom:-18px;width:49px;z-index:5;--rz:7deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:10.5%;bottom:-18px;width:51px;z-index:5;--rz:-9deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:14.6%;bottom:-18px;width:53px;z-index:6;--rz:-10deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:18.7%;bottom:-21px;width:51px;z-index:7;--rz:2deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:22.6%;bottom:-17px;width:48px;z-index:6;--rz:6deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:27.2%;bottom:-20px;width:48px;z-index:6;--rz:-12deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:31.2%;bottom:-17px;width:49px;z-index:6;--rz:1deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:35.7%;bottom:-21px;width:55px;z-index:7;--rz:-10deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:40.3%;bottom:-17px;width:51px;z-index:6;--rz:11deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:44.9%;bottom:-21px;width:51px;z-index:6;--rz:2deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:49.2%;bottom:-20px;width:51px;z-index:7;--rz:-12deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:53.0%;bottom:-18px;width:49px;z-index:6;--rz:6deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:57.1%;bottom:-20px;width:54px;z-index:6;--rz:-1deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:61.4%;bottom:-20px;width:52px;z-index:6;--rz:3deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:65.5%;bottom:-20px;width:50px;z-index:6;--rz:8deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:69.9%;bottom:-21px;width:52px;z-index:6;--rz:-6deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:74.3%;bottom:-18px;width:50px;z-index:6;--rz:4deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:78.4%;bottom:-19px;width:55px;z-index:7;--rz:-7deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:82.8%;bottom:-21px;width:54px;z-index:5;--rz:11deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:86.8%;bottom:-19px;width:53px;z-index:5;--rz:-10deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:90.9%;bottom:-17px;width:55px;z-index:5;--rz:13deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:94.9%;bottom:-19px;width:49px;z-index:6;--rz:12deg"><img class="coin mid" src="assets/ruppy-coin.png" alt="" style="left:99.4%;bottom:-20px;width:51px;z-index:7;--rz:-5deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:-2.0%;bottom:-11px;width:74px;z-index:8;--rz:9deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:2.6%;bottom:-12px;width:69px;z-index:10;--rz:2deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:7.3%;bottom:-9px;width:71px;z-index:9;--rz:-3deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:11.8%;bottom:-10px;width:71px;z-index:9;--rz:8deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:17.3%;bottom:-10px;width:62px;z-index:12;--rz:4deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:22.6%;bottom:-12px;width:73px;z-index:9;--rz:9deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:27.2%;bottom:-13px;width:70px;z-index:12;--rz:6deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:31.7%;bottom:-11px;width:64px;z-index:12;--rz:0deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:37.2%;bottom:-13px;width:62px;z-index:9;--rz:-12deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:42.6%;bottom:-10px;width:70px;z-index:11;--rz:-8deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:48.0%;bottom:-12px;width:60px;z-index:12;--rz:8deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:53.4%;bottom:-12px;width:66px;z-index:9;--rz:-11deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:58.7%;bottom:-14px;width:71px;z-index:8;--rz:-8deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:64.1%;bottom:-14px;width:74px;z-index:12;--rz:13deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:69.5%;bottom:-13px;width:64px;z-index:8;--rz:-4deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:73.9%;bottom:-12px;width:66px;z-index:10;--rz:-0deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:78.3%;bottom:-9px;width:71px;z-index:8;--rz:-9deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:83.0%;bottom:-10px;width:71px;z-index:9;--rz:14deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:88.3%;bottom:-12px;width:67px;z-index:11;--rz:12deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:93.2%;bottom:-9px;width:73px;z-index:9;--rz:-2deg"><img class="coin" src="assets/ruppy-coin.png" alt="" style="left:98.2%;bottom:-12px;width:72px;z-index:9;--rz:1deg"></div>
+  </div>
 </footer>
 
 <script>
@@ -218,8 +936,14 @@ header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1
   const mirror = document.createElement('span'); mirror.className = 'name-ghost'; mirror.setAttribute('aria-hidden', 'true');
   input.parentNode.appendChild(mirror);
   const fit = () => { mirror.textContent = input.value || input.placeholder; input.style.width = (mirror.offsetWidth + 2) + 'px'; };
+  const handDrawnGuide = document.querySelector('.hand-drawn-guide');
+  const hideGuide = () => { if (handDrawnGuide) handDrawnGuide.style.opacity = input.value ? '0' : '1'; };
   addEventListener('resize', fit);
-  input.addEventListener('input', () => { setName(); fit(); }); setName(); document.fonts.ready.then(fit);
+  input.addEventListener('input', () => { setName(); fit(); hideGuide(); }); 
+  input.addEventListener('focus', hideGuide);
+  input.addEventListener('blur', hideGuide);
+  setName(); document.fonts.ready.then(fit);
+  hideGuide();
 
   // My family / Just me: a class on <html> picks which version of each line shows; remembered in this browser only
   const radios = document.querySelectorAll('input[name=mode]');
@@ -249,6 +973,8 @@ header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1
     phoneDates.forEach((el) => {
       el.textContent = formatDate(storyDates.payday, true, false);
     });
+    
+    // Hero canvas screens - already drawn with today's date
     
     // Chapter stamps - replace all hardcoded dates
     const stamps = document.querySelectorAll('.stamp');
@@ -311,7 +1037,7 @@ header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1
     dot.classList.toggle('flip', last[0] > DAYS * .7);
   }
 
-  const screens = document.querySelectorAll('.scene-screen');
+  const screens = document.querySelectorAll('#story .scene-screen');
   function go(i, n) { screens.forEach(s => s.classList.toggle('on', +s.dataset.i === i)); showDay(n); }
   go(0, 1);
   // the story pins; scrolling down moves the scenes sideways, one scene per screen of scroll
@@ -348,7 +1074,31 @@ header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1
   
   // Update all dates on the page
   updateAllDates();
-  // parallax: each layer moves at its own speed relative to its section's centre; off for reduced motion
+  
+  // Hero phone trio: clone the coded story scenes into the three static faces
+  const heroCar = document.querySelector('.hero-carousel');
+  if (heroCar) {
+    const faces = [...heroCar.querySelectorAll('.face')];
+    const storyScr = document.querySelector('.story .phone .scr');
+    faces.forEach(f => {
+      const i = f.dataset.scene;
+      if (i && storyScr) {
+        const src = storyScr.querySelector('.scene-screen[data-i="' + i + '"]');
+        if (src) f.querySelector('.scr').appendChild(src.cloneNode(true));
+      }
+    });
+  }
+  
+  // Story phone appears once the opening has scrolled most of the way away
+  const storyPhoneTarget = document.querySelector('.phone-target');
+  const openingSection = document.querySelector('.opening');
+  if (storyPhoneTarget && openingSection) {
+    const triggerScroll = openingSection.offsetHeight * 0.7;
+    addEventListener('scroll', () => {
+      if (window.scrollY > triggerScroll) document.documentElement.classList.add('phone-ready');
+    }, {passive: true});
+  }
+    // parallax: each layer moves at its own speed relative to its section's centre; off for reduced motion
   const layers = still ? [] : [...document.querySelectorAll('[data-speed]')];
   function drift() {
     for (const el of layers) {
@@ -359,6 +1109,196 @@ header.bar .soon {color:#55615D;font-size:12px;font-weight:500;letter-spacing:.1
   }
   if (layers.length) { addEventListener('scroll', () => requestAnimationFrame(drift), { passive: true }); addEventListener('resize', drift); drift(); }
 })();
+</script>
+<div class="scroll-coins" aria-hidden="true">
+  <img class="scoin" src="assets/ruppy-coin.png" alt="" data-x0="76" data-x1="10" style="width:76px">
+  <img class="scoin" src="assets/ruppy-coin.png" alt="" data-x0="7" data-x1="90" style="width:50px;--blur:2.5px">
+  <img class="scoin" src="assets/ruppy-coin.png" alt="" data-x0="52" data-x1="34" style="width:38px;--blur:1.5px">
+</div>
+<button class="to-top" type="button" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<script>
+/* dynamic dates for the coded app screens */
+  (function () {
+    var now = new Date();
+    var wd = now.toLocaleDateString('en-GB', { weekday: 'short' });
+    var day = now.getDate();
+    var mo = now.toLocaleDateString('en-GB', { month: 'short' });
+    var short = wd + ', ' + day + ' ' + mo;
+    var monthYear = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    document.querySelectorAll('.js-date-short').forEach(function (el) { el.textContent = short; });
+    document.querySelectorAll('.js-month-year').forEach(function (el) { el.textContent = monthYear; });
+  })();
+
+  (function () {
+    var now = new Date();
+    var wd = now.toLocaleDateString('en-GB', { weekday: 'short' });
+    var day = now.getDate();
+    var mo = now.toLocaleDateString('en-GB', { month: 'short' });
+    var short = wd + ', ' + day + ' ' + mo;
+    document.querySelectorAll('.js-date-short').forEach(function (el) { el.textContent = short; });
+    document.querySelectorAll('.js-msg-date').forEach(function (el) { el.textContent = short; });
+  })();
+
+  (function () {
+    var now = new Date();
+    var wd = now.toLocaleDateString('en-GB', { weekday: 'short' });
+    var day = now.getDate();
+    var mo = now.toLocaleDateString('en-GB', { month: 'short' });
+    var short = wd + ', ' + day + ' ' + mo;
+    document.querySelectorAll('.js-date-long').forEach(function (el) { el.textContent = short; });
+    var my = now.toLocaleDateString('en-GB', { month: 'long' }) + ' ' + now.getFullYear();
+    document.querySelectorAll('.js-month-year').forEach(function (el) { el.textContent = my; });
+  })();
+
+</script>
+<script>
+  // count-up the research numbers when they scroll into view
+  (function () {
+    var els = document.querySelectorAll('.why-stat b');
+    if (!els.length) return;
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function run(el) {
+      var target = parseInt(el.dataset.count, 10);
+      if (reduce || !target) { el.textContent = target.toLocaleString('en-IN'); return; }
+      var t0 = null, dur = 1400;
+      (function step(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = Math.round(target * e).toLocaleString('en-IN');
+        if (k < 1) requestAnimationFrame(step);
+      })(performance.now());
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { run(en.target); io.unobserve(en.target); }
+      });
+    }, { threshold: .5 });
+    els.forEach(function (el) { el.dataset.count = el.textContent.replace(/[^0-9]/g, ''); io.observe(el); });
+  })();
+
+  // coins that fall from the hero to the footer as the page scrolls,
+  // then land in the footer's coin pile with a small local disturbance
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var coins = document.querySelectorAll('.scroll-coins .scoin');
+    if (!coins.length) return;
+    var rug = document.querySelector('.coin-rug');
+    var landing = []; // coins in the land-and-settle phase
+
+    function fallFrame(c, i) {
+      var max = document.documentElement.scrollHeight - innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      var sway = Math.sin(p * Math.PI * 2 * (1 + i * .35) + i * 2.1) * 3.2;
+      var x = +c.dataset.x0 + (+c.dataset.x1 - +c.dataset.x0) * p + sway;
+      var y = -100 + p * (innerHeight + 200) + Math.sin(p * Math.PI * (1 + i * .2)) * 14;
+      var rot = p * (420 + i * 160) * (i % 2 ? -1 : 1);
+      var sc = .85 + .3 * Math.sin(p * Math.PI);
+      c.style.transform = 'translate(' + x.toFixed(2) + 'vw,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+      c.style.opacity = (p < .01 || p > .99) ? 0 : .9;
+      return { x: x, y: y, rot: rot, sc: sc };
+    }
+
+    // jostle the pile coins nearest the landing point, staggered by distance
+    function jostle(xvw) {
+      if (!rug) return;
+      rug.querySelectorAll('.coin').forEach(function (pc) {
+        var lx = parseFloat(pc.style.left);
+        var d = Math.abs(lx - xvw);
+        if (d > 9) return;
+        pc.classList.remove('jostle');
+        void pc.offsetWidth;
+        pc.style.animationDelay = (d * 22) + 'ms';
+        pc.classList.add('jostle');
+        pc.addEventListener('animationend', function h() { pc.classList.remove('jostle'); pc.style.animationDelay = ''; pc.removeEventListener('animationend', h); });
+      });
+    }
+
+    // handoff: the fixed coin becomes a real coin inside the pile
+    function finishLanding(c) {
+      if (c._st !== 'landing' || !rug) return;
+      var img = document.createElement('img');
+      img.className = 'coin joined';
+      img.src = 'assets/ruppy-coin.png';
+      img.alt = '';
+      img.style.left = c._xvw.toFixed(1) + '%';
+      img.style.bottom = '-12px';
+      img.style.width = '64px';
+      img.style.setProperty('--rz', (c._xvw > 50 ? 8 : -8) + 'deg');
+      img.style.zIndex = '12';
+      rug.appendChild(img);
+      c._st = 'done'; c._clone = img;
+      c.style.opacity = 0;
+      jostle(c._xvw);
+    }
+
+    function startLanding(c, i, cur) {
+      c._st = 'landing';
+      c._t0 = performance.now() + i * 140; // slight stagger between the three coins
+      c._sx = cur.x / 100 * innerWidth; c._sy = cur.y; c._srot = cur.rot;
+      c._xvw = Math.min(94, Math.max(5, cur.x));
+      if (landing.indexOf(c) < 0) landing.push(c);
+      if (landing.length === 1) requestAnimationFrame(landLoop);
+      // timer fallback finishes the settle even if rAF is throttled (background tab)
+      setTimeout(function () { finishLanding(c); }, 900 + i * 140);
+    }
+
+    function landLoop() {
+      var now = performance.now();
+      var rugRect = rug ? rug.getBoundingClientRect() : null;
+      landing = landing.filter(function (c) { return c._st === 'landing'; });
+      if (!landing.length || !rugRect) return;
+      landing.forEach(function (c) {
+        var t = (now - c._t0) / 620; // 620ms settle
+        if (t < 0) { c.style.opacity = 0; return; }
+        t = Math.min(1, t);
+        var e = 1 - Math.pow(1 - t, 3); // ease-out cubic
+        // live target: stays glued to the pile even while the page keeps scrolling
+        var tx = c._xvw / 100 * innerWidth;
+        var ty = rugRect.top + rugRect.height * .42;
+        var press = Math.sin(t * Math.PI) * 13; // pushes the pile down, then back
+        var x = c._sx + (tx - c._sx) * e;
+        var y = c._sy + (ty + press - c._sy) * e;
+        var rot = c._srot * (1 - e) + (c._xvw > 50 ? 8 : -8) * e;
+        c.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg) scale(1)';
+        c.style.opacity = (.9 * Math.min(1, t / .3)).toFixed(2); // fade in if the fall had already faded it
+        if (t >= 1) finishLanding(c);
+      });
+      if (landing.length) requestAnimationFrame(landLoop);
+    }
+
+    function frame() {
+      var rugRect = rug ? rug.getBoundingClientRect() : null;
+      var rugNear = rugRect && rugRect.top < innerHeight - 40 && rugRect.bottom > -40;
+      coins.forEach(function (c, i) {
+        if (c._st === 'landing') { if (!rugNear) c._st = 'fall'; return; } // scrolled away mid-settle: resume falling
+        if (c._st === 'done') {
+          // scrolled away: quietly reset, no reverse animation
+          if (!rugNear) { c._st = 'fall'; if (c._clone) { c._clone.remove(); c._clone = null; } }
+          return;
+        }
+        var cur = fallFrame(c, i);
+        // the pile pulls the coins in as soon as it scrolls into view
+        if (rugNear) startLanding(c, i, cur);
+      });
+    }
+    addEventListener('scroll', frame, { passive: true }); // cheap enough to run inline
+    addEventListener('resize', frame);
+    frame();
+  })();
+
+  // back to top
+  (function () {
+    var btn = document.querySelector('.to-top');
+    if (!btn) return;
+    var shown = false;
+    addEventListener('scroll', function () {
+      var s = scrollY > 700;
+      if (s !== shown) { shown = s; btn.classList.toggle('show', s); }
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  })();
 </script>
 </body>
 </html>

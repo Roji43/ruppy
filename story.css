@@ -40,6 +40,13 @@ a{color:inherit}
 .name-hint{margin-top:32px;max-width:520px;font-size:16px;line-height:1.6;color:var(--muted)}
 .scroll-cue{margin-top:56px;align-self:flex-start;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border:1px solid #2C3532;border-radius:999px}
 .scroll-cue:hover{border-color:var(--lime);color:var(--lime)}
+.cta-row{margin-top:56px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.cta-row .scroll-cue{margin-top:0}
+.play-early{position:relative;display:inline-flex;flex-direction:column;gap:6px;text-decoration:none;line-height:0}
+.play-early img{height:60px;width:auto;border-radius:8px;transition:transform .25s ease}
+.play-early:hover img{transform:translateY(-2px) scale(1.02)}
+.play-early .pe-tag{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);line-height:1.4;display:flex;align-items:center;gap:6px}
+.play-early .pe-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--lime);animation:pulseDot 2s ease-in-out infinite}
 
 /* the story: chapters scroll, the stage stays */
 .story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1280px;margin:0 auto;padding:0 clamp(16px,6vw,120px)}
@@ -114,7 +121,10 @@ a{color:inherit}
 .more-h{margin:88px 0 28px;font-size:24px;letter-spacing:-.02em;font-weight:800}
 .more{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 .more li{padding:20px 0;border-top:1px solid #1F2725;display:flex;flex-direction:column;gap:6px}
-.more b{font-size:18px}.more span{color:var(--muted);font-size:15px;line-height:1.55}
+.more b{font-size:18px}
+/* "early stage" tag on the Scan-and-pay feature */
+.more b .early-chip{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;background:var(--lime);color:var(--ink);
+  font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px}.more span{color:var(--muted);font-size:15px;line-height:1.55}
 .faq{padding-top:80px}
 .qs{margin-top:36px;border-top:1px solid #1F2725}
 .q{border-bottom:1px solid #1F2725}
@@ -180,12 +190,8 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 .opening{position:relative;overflow:hidden}
 .opening > *:not(.hero-art){position:relative;z-index:2}
 .hero-art{position:absolute;inset:0;pointer-events:none;z-index:1}
-.hp{position:absolute;width:250px;aspect-ratio:412/915;border-radius:40px;background:#050707;padding:7px;
-  box-shadow:0 0 0 2px #2b3330,0 50px 90px -30px rgba(0,0,0,.9);transform:translate3d(0,var(--py,0),0) rotate(var(--r,0deg));will-change:transform}
-.hp img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:33px}
-.hp1{right:4%;top:8%;--r:9deg;opacity:.35;filter:blur(2px);width:210px}
-.hp2{right:20%;top:30%;--r:-7deg;opacity:.6}
-.hp3{right:7%;top:36%;--r:5deg;width:270px;box-shadow:0 0 0 2px #2b3330,0 60px 100px -30px rgba(0,0,0,.95),0 0 120px -20px rgba(201,242,107,.25)}
+/* hero phones now live in .hero-carousel (styled in index.html); visible only where there's room */
+.hero-carousel{display:none}
 .pc{position:absolute;transform:translate3d(0,var(--py,0),0) rotate(var(--r,0deg));will-change:transform;filter:drop-shadow(0 18px 20px rgba(0,0,0,.55))}
 .pc1{width:92px;right:33%;top:20%;--r:-14deg}
 .pc2{width:54px;right:3%;top:74%;--r:18deg;filter:blur(2px)}
@@ -196,9 +202,9 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 .ec1{width:110px;left:12%;top:22%;--r:-12deg}
 .ec2{width:60px;right:16%;top:16%;--r:20deg;filter:blur(2px)}
 .ec3{width:120px;right:3%;bottom:3%;--r:8deg;filter:blur(4px);opacity:.7}
-@media (max-width:1100px){.hp1{display:none}.hp2{right:30%}}
+
 @media (max-width:860px){
-  .hero-art .hp{display:none}
+  .hero-carousel{display:none}
   .pc1{width:64px;right:6%;top:14%}.pc3{width:90px;right:-4%;top:82%}.pc2{right:auto;left:72%;top:88%}
   .ec1{width:70px;left:4%;top:10%}.ec3{width:96px;right:-6%;bottom:6%}
 }
@@ -215,9 +221,47 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 .soon.big{margin-top:44px;font-size:22px}
 .end-line{margin-top:10px;color:var(--muted);font-size:16px}
 
-.foot{border-top:1px solid #1C2321;padding:32px clamp(16px,4vw,48px) 40px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-weight:600}
-.foot a{text-decoration:none;padding:10px 0}.foot a:hover{color:var(--lime)}
-.foot p{width:100%;color:#5E6B66;font-size:13px;margin-top:8px}
+/* footer — combined plate: rounded panel + link columns + coin rug that flips up on hover */
+.foot{padding:0 clamp(10px,1.6vw,22px) clamp(10px,1.6vw,22px)}
+.foot-plate{position:relative;overflow:hidden;background:#0C1110;border:1px solid #1C2321;border-radius:clamp(20px,3vw,36px);padding:clamp(28px,4vw,56px) clamp(20px,4vw,56px) 0;color:#E9EEEC}
+.foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:clamp(20px,3vw,44px);position:relative;z-index:2}
+.foot-logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:20px;font-weight:800}
+.foot-logo img{width:34px;height:34px;border-radius:9px}
+.foot-brand p{color:#5E6B66;font-size:14px;line-height:1.6;margin-top:14px;max-width:30ch}
+.foot-col{display:flex;flex-direction:column;align-items:flex-start}
+.foot-col b{color:#C9F26B;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+.foot-col a{color:#C7D2CD;text-decoration:none;font-size:14px;font-weight:600;padding:6px 0}
+.foot-col a:hover{color:var(--lime)}
+.foot-col a.foot-soon{display:inline-flex;align-self:flex-start;align-items:center;background:var(--lime);color:#0B0F0E;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:12px 18px;border-radius:999px;text-decoration:none;transition:transform .2s ease;white-space:nowrap}
+.foot-col a.foot-soon:hover{transform:translateY(-1px)}
+.foot-mail{color:#C9F26B;text-decoration:none;font-size:13px;font-weight:600;margin-top:12px}
+.foot-mail:hover{text-decoration:underline}
+.foot-bottom{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:1px solid #1C2321;margin-top:clamp(24px,3vw,44px);padding:16px 0 18px;position:relative;z-index:2}
+.foot-bottom span{color:#5E6B66;font-size:12px}
+.foot-note{max-width:64ch}
+.foot-mark{position:absolute;left:50%;bottom:-.28em;transform:translateX(-50%);font-size:clamp(120px,22vw,340px);font-weight:800;letter-spacing:-.05em;line-height:1;color:rgba(201,242,107,.16);pointer-events:none;user-select:none;z-index:1}
+.coin-rug{position:relative;height:clamp(70px,9vw,126px);margin-top:8px;perspective:700px;z-index:2}
+/* warm pool of light the pile sits in, so coins land on glow instead of flat dark */
+.coin-rug::before{content:"";position:absolute;left:5%;right:5%;bottom:-34px;height:84px;z-index:0;pointer-events:none;
+  background:radial-gradient(55% 130% at 50% 100%,rgba(255,196,74,.19),rgba(255,196,74,.06) 55%,transparent 78%)}
+.coin-rug .coin{position:absolute;transform:rotateX(38deg) rotateZ(var(--rz,0deg));transform-origin:50% 80%;
+  transition:transform .45s cubic-bezier(.3,1,.35,1),filter .45s ease;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) drop-shadow(0 14px 14px rgba(0,0,0,.4))}
+.coin-rug .coin:hover{transform:rotateX(33deg) rotateZ(var(--rz,0deg)) translateY(-14px);z-index:20;
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.45)) brightness(1.05)}
+/* mid and back coins recede: dimmer, then blurred, so the pile reads with depth */
+.coin-rug .coin.mid{filter:drop-shadow(0 10px 10px rgba(0,0,0,.42)) brightness(.9) saturate(.95)}
+.coin-rug .coin.mid:hover{filter:drop-shadow(0 6px 5px rgba(0,0,0,.45)) brightness(1)}
+.coin-rug .coin.soft{filter:blur(2.5px) drop-shadow(0 10px 10px rgba(0,0,0,.4)) brightness(.68) saturate(.82)}
+.coin-rug .coin.soft:hover{filter:blur(.6px) drop-shadow(0 6px 5px rgba(0,0,0,.45)) brightness(.95)}
+@media (max-width:900px){.foot-top{grid-template-columns:1fr 1fr}}
+/* scroll coins landing in the pile: local jostle + drop-in, no rug-wide wave */
+@keyframes coinJostle{0%{translate:0 0}40%{translate:0 -7px}75%{translate:0 2px}100%{translate:0 0}}
+.coin-rug .coin.jostle{animation:coinJostle .5s cubic-bezier(.3,.7,.4,1) both}
+@keyframes coinJoin{from{translate:0 -16px}to{translate:0 0}}
+.coin-rug .coin.joined{animation:coinJoin .4s cubic-bezier(.3,1.2,.4,1) both}
+
+@media (max-width:620px){.foot-top{grid-template-columns:1fr}.foot-mark{bottom:-.12em}.coin-rug{height:clamp(54px,13vw,84px)}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
@@ -273,15 +317,72 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 }
 
 /* opening art: only where there's room, in its own right-hand column; text keeps to the left */
-.hp{display:none}
 @media (min-width:1200px){
   .opening{max-width:none;padding-right:44%}
   .opening h1{font-size:clamp(56px,5.4vw,88px)}
   .hero-art{left:56%}
-  .hp{display:block}
-  .hp1{right:auto;left:4%;top:9%;width:190px}
-  .hp2{right:auto;left:22%;top:24%;width:220px}
-  .hp3{right:auto;left:48%;top:17%;width:240px}
+  .hero-carousel{display:block}
   .pc1{right:auto;left:40%;top:10%}.pc2{right:6%;top:78%}.pc3{right:auto;left:8%;top:74%;width:120px}
 }
 @media (min-width:861px) and (max-width:1199px){.pc1{right:5%;top:12%;width:70px}.pc3{right:2%;top:80%;width:100px}.pc2{right:14%;top:60%}}
+
+/* interaction polish: lift/glow on the static-feeling pieces */
+.hero-carousel .face{transition:translate .35s cubic-bezier(.3,.7,.2,1),opacity .35s,filter .35s}
+.hero-carousel .face:hover{translate:0 -6px;opacity:1;filter:brightness(1.03)}
+.why-stat{transition:translate .3s}
+.why-stat::before{transition:width .45s cubic-bezier(.3,.7,.2,1)}
+.why-stat:hover{translate:0 -4px}
+.why-stat:hover::before{width:100%}
+.pcard{transition:transform .35s cubic-bezier(.3,.7,.2,1),box-shadow .35s}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 28px 56px -28px rgba(0,0,0,.65)}
+.pcard .rv{transition:transform .35s}
+.pcard:hover .rv{transform:rotate(0)}
+.more li{transition:border-color .25s,padding-left .25s}
+.more li:hover{border-color:var(--lime);padding-left:10px}
+.hw-n{transition:background .25s,color .25s}
+.hw li:hover .hw-n{background:var(--lime);color:var(--ink)}
+@media (prefers-reduced-motion: reduce){
+  .hero-carousel .face,.hero-carousel .track,.why-stat,.why-stat::before,.pcard,.pcard .rv,.more li,.hw-n{transition:none;animation:none}
+  .hero-carousel .face:hover,.why-stat:hover,.pcard:hover,.more li:hover{translate:none;transform:none;padding-left:0}
+  .hero-carousel .track{opacity:1;transform:none}
+}
+
+/* ---------- scroll journey: coins fall from the hero to the footer ---------- */
+.scroll-coins{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.scroll-coins .scoin{position:absolute;left:0;top:0;opacity:0;will-change:transform;
+  filter:blur(var(--blur,0px)) drop-shadow(0 12px 16px rgba(0,0,0,.55))}
+/* sections sit above the travelling coins, so text never gets walked over */
+.story,.recap,.how,.why,.priv,.faq,footer{position:relative;z-index:1}
+
+/* ---------- animated lime glow border on the boxed cards ---------- */
+@property --beam{syntax:'<angle>';inherits:false;initial-value:0deg}
+.calc,.pcard{position:relative}
+.calc::after,.pcard::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.6px;
+  background:conic-gradient(from var(--beam),transparent 0turn,rgba(201,242,107,0) .55turn,var(--lime) .76turn,rgba(201,242,107,.25) .84turn,transparent .94turn);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  animation:beam var(--beam-dur,7s) linear infinite;animation-delay:var(--beam-delay,0s);
+  pointer-events:none;z-index:0}
+.calc > *,.pcard > *{position:relative;z-index:1}
+.pcard{--beam-dur:9.5s}
+.priv-grid .pcard:nth-child(2){--beam-delay:3s}
+@keyframes beam{to{--beam:1turn}}
+
+/* ---------- back to top ---------- */
+.to-top{position:fixed;right:22px;bottom:22px;z-index:35;width:50px;height:50px;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer;
+  background:#121816;border:1.5px solid rgba(201,242,107,.45);color:var(--lime);
+  opacity:0;visibility:hidden;transform:translateY(14px);
+  transition:opacity .3s,transform .3s,visibility .3s,background .25s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{background:var(--lime);color:var(--ink)}
+.to-top:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.to-top svg{display:block}
+
+@media (prefers-reduced-motion:reduce){
+  .calc::after,.pcard::after{animation:none;opacity:.3}
+  .to-top{transition:opacity .3s,visibility .3s;transform:none}
+  .scroll-coins{display:none}
+}
