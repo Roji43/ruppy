@@ -100,7 +100,7 @@
 .hand-drawn-guide span{font-size:11px;font-weight:600;color:#C9F26B;letter-spacing:.05em;white-space:nowrap}
 
 /* Today's date */
-.today-date{margin-top:14px;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#55615D}
+.today-date{margin-top:14px;font-weight:600;font-size:13px;color:#55615D}
 .today-date::before{content:'';width:22px;height:1px;background:#C9F26B;display:inline-block;margin-right:10px}
 
 /* Phone animation into story - MotionSites style */
@@ -156,7 +156,7 @@ header.bar .logo b {font-size:20px}
 header.bar .nav {display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px;margin:0 auto}
 header.bar .nav a {color:#E9EEEC;font-size:14px;font-weight:600;text-decoration:none;padding:8px 16px;border-radius:999px;transition:background .2s,color .2s}
 header.bar .nav a:hover {background:rgba(201,242,107,.14);color:#C9F26B}
-header.bar .soon {display:inline-flex;align-items:center;gap:8px;background:var(--lime,#C9F26B);color:#0B0F0E;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:10px 18px;border-radius:999px;white-space:nowrap;text-decoration:none;transition:transform .2s ease}
+header.bar .soon {display:inline-flex;align-items:center;gap:8px;background:var(--lime,#C9F26B);color:#0B0F0E;font-size:13px;font-weight:600;padding:10px 18px;border-radius:999px;white-space:nowrap;text-decoration:none;transition:transform .2s ease}
 header.bar .soon:hover {transform:translateY(-1px)}
 header.bar .soon::before {content:'';width:7px;height:7px;border-radius:50%;background:#0B0F0E;animation:pulseDot 2s ease-in-out infinite}
 @keyframes pulseDot {0%,100%{opacity:1}50%{opacity:.35}}
@@ -170,9 +170,10 @@ header.bar .soon::before {content:'';width:7px;height:7px;border-radius:50%;back
 }
 @media (max-width: 620px) {
   header.bar {gap:10px;padding-top:10px;padding-bottom:10px}
-  header.bar .soon {font-size:10.5px;padding:8px 12px}
+  header.bar .soon {font-size:12px;padding:8px 12px}
   header.bar .nav {width:100%;gap:2px;padding:4px}
   header.bar .nav a {padding:7px 11px;font-size:12.5px}
+  .hand-drawn-guide span {display:none}
 }
 </style>
 <style id="app-screen-css">
@@ -467,7 +468,6 @@ header.bar .soon::before {content:'';width:7px;height:7px;border-radius:50%;back
     <a class="scroll-cue" href="#story">Start on payday <span aria-hidden="true">↓</span></a>
     <a class="play-early" href="https://play.google.com/store/apps/details?id=com.designabbey.ruppy" target="_blank" rel="noopener" aria-label="Get Ruppy on Google Play — now in early access (opens in a new tab)">
       <img src="assets/google-play-badge.png" alt="" width="646" height="250">
-      <span class="pe-tag" aria-hidden="true">Now in early access</span>
     </a>
   </div>
   <div class="hero-art" aria-hidden="true">
