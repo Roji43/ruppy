@@ -4,21 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ruppy · How much can we spend today?</title>
-<meta name="description" content="One month, day by day, and the question Ruppy answers every day: how much can we spend today? For one person or a whole family. Free, no ads, no bank login. Now in early access on Google Play.">
-<link rel="canonical" href="https://roji43.github.io/ruppy/">
+<meta name="description" content="One month, day by day, and the question Ruppy answers every day: how much can we spend today? For one person or a whole family. Free forever, no ads.">
+<link rel="canonical" href="https://ruppy.in/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ruppy">
-<meta property="og:url" content="https://roji43.github.io/ruppy/">
+<meta property="og:url" content="https://ruppy.in/">
+<meta property="og:locale" content="en_IN">
 <meta property="og:title" content="Ruppy · How much can we spend today?">
-<meta property="og:description" content="Your month's money, shared across its days. One limit for today. Free, no ads, no bank login. Now in early access on Google Play.">
-<meta property="og:image" content="https://roji43.github.io/ruppy/assets/og.png">
+<meta property="og:description" content="Your month's money, shared across its days. Know what's left. Then spend. Free forever, no ads.">
+<meta property="og:image" content="https://ruppy.in/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ruppy: How much can we spend today? The Today screen shows a ₹1,240 limit with ₹770 left.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://roji43.github.io/ruppy/assets/og.png">
+<meta name="twitter:title" content="Ruppy · How much can we spend today?">
+<meta name="twitter:description" content="Your month's money, shared across its days. Know what's left. Then spend. Free forever, no ads.">
+<meta name="twitter:image" content="https://ruppy.in/assets/og.png">
 <meta name="theme-color" content="#0B0F0E">
-<link rel="icon" href="assets/ruppy-app-icon.png">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" href="assets/ruppy-app-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="story.css">
 <script>document.documentElement.classList.add('js')</script>
 <style>
@@ -461,7 +466,7 @@ header.bar .soon::before {content:'';width:7px;height:7px;border-radius:50%;back
   <fieldset class="mode"><legend class="sr">Whose month is it?</legend><label><input type="radio" name="mode" value="family" checked><span>My family</span></label><label><input type="radio" name="mode" value="solo"><span>Just me</span></label></fieldset>
   <p class="eyebrow-line"><span class="v-fam">A month in one family's life</span><span class="v-solo">A month in one person's life</span></p>
   <p class="byline">A story about budgeting, day by day</p>
-  <h1>This is <span class="v-fam"><span class="v-name">the </span><span class="v-you"></span></span><span class="v-solo"></span><label class="name-field"><input id="family" aria-label="Your name or family name" value="" placeholder="your" maxlength="18" autocomplete="off" spellcheck="false" aria-describedby="name-hint"><span class="hand-drawn-guide"><svg viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M175 30 C 165 25, 155 40, 140 35 C 125 30, 110 45, 95 40 C 80 35, 65 40, 50 35 C 35 30, 25 25, 15 30" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 22 L10 30 L15 38" fill="none" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="v-fam">Type your family name</span><span class="v-solo">Type your name</span></span></span></label><span class="v-fam"> family's</span><span class="v-solo"><span class="v-name">'s</span><span class="v-you"></span></span> month.</h1>
+  <h1 aria-label="This is your family's month.">This is <span class="v-fam"><span class="v-name">the </span><span class="v-you"></span></span><span class="v-solo"></span><label class="name-field"><input id="family" aria-label="Your name or family name" value="" placeholder="your" maxlength="18" autocomplete="off" spellcheck="false" aria-describedby="name-hint"><span class="hand-drawn-guide"><svg viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M175 30 C 165 25, 155 40, 140 35 C 125 30, 110 45, 95 40 C 80 35, 65 40, 50 35 C 35 30, 25 25, 15 30" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 22 L10 30 L15 38" fill="none" stroke="#C9F26B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span class="v-fam">Type your family name</span><span class="v-solo">Type your name</span></span></span></label><span class="v-fam"> family's</span><span class="v-solo"><span class="v-name">'s</span><span class="v-you"></span></span> month.</h1>
   <p class="name-hint" id="name-hint">Ruppy works for one person or a whole family. Pick one, type your name or your family name, and the story becomes yours. Leave it blank and the story speaks to you. Both choices stay only in this browser.</p>
   <div class="today-date" id="todayDate"></div>
   <div class="cta-row">
