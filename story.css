@@ -237,7 +237,7 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 .foot-bottom{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;border-top:1px solid #1C2321;margin-top:clamp(24px,3vw,44px);padding:16px 0 18px;position:relative;z-index:2}
 .foot-bottom span{color:#5E6B66;font-size:12px}
 .foot-note{max-width:64ch}
-.foot-mark{position:absolute;left:50%;bottom:-.28em;transform:translateX(-50%);font-size:clamp(120px,22vw,340px);font-weight:800;letter-spacing:-.05em;line-height:1;color:rgba(201,242,107,.16);pointer-events:none;user-select:none;z-index:1}
+.foot-mark{position:absolute;left:50%;bottom:-22%;transform:translateX(-50%);width:clamp(340px,62vw,980px);height:auto;opacity:.16;pointer-events:none;user-select:none;z-index:1}
 .coin-rug{position:relative;height:clamp(70px,9vw,126px);margin-top:8px;perspective:700px;z-index:2}
 /* warm pool of light the pile sits in, so coins land on glow instead of flat dark */
 .coin-rug::before{content:"";position:absolute;left:5%;right:5%;bottom:-34px;height:84px;z-index:0;pointer-events:none;
@@ -259,7 +259,7 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 @keyframes coinJoin{from{translate:0 -16px}to{translate:0 0}}
 .coin-rug .coin.joined{animation:coinJoin .4s cubic-bezier(.3,1.2,.4,1) both}
 
-@media (max-width:620px){.foot-top{grid-template-columns:1fr}.foot-mark{bottom:-.12em}.coin-rug{height:clamp(54px,13vw,84px)}}
+@media (max-width:620px){.foot-top{grid-template-columns:1fr}.foot-mark{bottom:-2%}.coin-rug{height:clamp(54px,13vw,84px)}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
