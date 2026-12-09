@@ -155,7 +155,7 @@
 /* Header navigation - responsive */
 header.bar {position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(11,15,14,.85);backdrop-filter:blur(12px);padding:12px clamp(16px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:20px}
 header.bar .logo {display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;color:#fff;text-decoration:none}
-header.bar .logo img {width:32px;height:32px;border-radius:8px}
+header.bar .logo img {width:32px;height:32px} header.bar .logo img:not(.wm) {border-radius:8px} header.bar .logo img.wm {border-radius:0}
 header.bar .logo b {font-size:20px}
 /* pill nav cluster (Evervault-style) */
 header.bar .nav {display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:5px;margin:0 auto}
@@ -459,7 +459,7 @@ header.bar .soon::before {content:'';width:7px;height:7px;border-radius:50%;back
 </style>
 </head>
 <body>
-<header class="bar"><a class="logo" href="#top"><img src="assets/ruppy-app-icon.png" alt=""><img class="wm" src="assets/wordmark/ruppy-wordmark-white.svg" alt="Ruppy" style="height:21px;width:auto;margin-left:-2px;align-self:flex-start;margin-top:8px"></a><nav class="nav" aria-label="Site"><a href="#how">How it works</a><a href="#why">Why Ruppy</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav><button type="button" class="soon" data-tester>Become a tester</button></header>
+<header class="bar"><a class="logo" href="#top"><img src="assets/ruppy-app-icon.png" alt=""><img class="wm" src="assets/wordmark/ruppy-wordmark-white.svg" alt="Ruppy" style="height:21px;width:auto;margin-left:-2px;align-self:flex-start;margin-top:8px;border-radius:0"></a><nav class="nav" aria-label="Site"><a href="#how">How it works</a><a href="#why">Why Ruppy</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav><button type="button" class="soon" data-tester>Become a tester</button></header>
 
 <main id="top">
 <section class="opening">
