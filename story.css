@@ -19,7 +19,7 @@ a{color:inherit}
   background:linear-gradient(var(--bg) 60%,transparent)}
 .js .story .stage{z-index:1}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo img{width:34px;height:34px;border-radius:10px}.logo b{font-size:20px;letter-spacing:-.03em}
+.logo img{width:34px;height:34px}.logo img:not(.wm){border-radius:8px}.logo img.wm{border-radius:0}.logo b{font-size:20px;letter-spacing:-.03em}
 
 /* site nav: the sections outside the story, quiet like the bar */
 .nav{display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
@@ -220,11 +220,11 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 .end-line{margin-top:10px;color:var(--muted);font-size:16px}
 
 /* footer — combined plate: rounded panel + link columns + coin rug that flips up on hover */
-.foot{padding:0 clamp(10px,1.6vw,22px) clamp(10px,1.6vw,22px)}
-.foot-plate{position:relative;overflow:hidden;background:#0C1110;border:1px solid #1C2321;border-radius:clamp(20px,3vw,36px);padding:clamp(28px,4vw,56px) clamp(20px,4vw,56px) 0;color:#E9EEEC}
+.foot{padding:0 clamp(10px,1.6vw,22px)}
+.foot-plate{position:relative;overflow:hidden;background:#0C1110;border:1px solid #1C2321;border-radius:clamp(20px,3vw,36px) clamp(20px,3vw,36px) 0 0;padding:clamp(28px,4vw,56px) clamp(20px,4vw,56px) 0;color:#E9EEEC}
 .foot-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:clamp(20px,3vw,44px);position:relative;z-index:2}
 .foot-logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-size:20px;font-weight:800}
-.foot-logo img{width:34px;height:34px;border-radius:9px}
+.foot-logo img{width:34px;height:34px}.foot-logo img:not(.wm){border-radius:8px}.foot-logo img.wm{border-radius:0}
 .foot-brand p{color:#5E6B66;font-size:14px;line-height:1.6;margin-top:14px;max-width:30ch}
 .foot-col{display:flex;flex-direction:column;align-items:flex-start}
 .foot-col b{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:8px}
@@ -346,11 +346,19 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 }
 
 /* ---------- scroll journey: coins fall from the hero to the footer ---------- */
-.scroll-coins{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.scroll-coins .scoin{position:absolute;left:0;top:0;opacity:0;will-change:transform;
-  filter:blur(var(--blur,0px)) drop-shadow(0 12px 16px rgba(0,0,0,.55))}
-/* sections sit above the travelling coins, so text never gets walked over */
-.story,.recap,.how,.why,.priv,.faq,footer{position:relative;z-index:1}
+.scroll-coins{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:850px}
+.scroll-coins.approaching-footer{z-index:3}
+.scroll-coins-foreground{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;perspective:850px}
+.scroll-coins .scoin,.scroll-coins-foreground .scoin{position:absolute;left:0;top:0;opacity:0;will-change:transform;transition:opacity .18s ease}
+.scoin .coin-canvas{display:block;width:100%;height:auto;aspect-ratio:1;filter:blur(var(--blur,0px))}
+.scoin .coin-fallback{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+/* Selected coins can pass over card surfaces; card copy remains above them. */
+.story,.recap,.why,.faq{position:relative;z-index:1}
+.how,.priv{position:relative;z-index:auto}
+.how h2,.priv h2,.how .calc > *,.how .hw li > *,.priv .pcard > *{position:relative;z-index:3}
+.priv .pcard:hover{z-index:3}
+.foot{position:relative;z-index:auto}
+.foot-top,.foot-bottom,.coin-rug{z-index:4}
 
 /* ---------- animated lime glow border on the boxed cards ---------- */
 @property --beam{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -382,7 +390,7 @@ html.anon .v-name,html:not(.anon) .v-you{display:none}
 @media (prefers-reduced-motion:reduce){
   .calc::after,.pcard::after{animation:none;opacity:.3}
   .to-top{transition:opacity .3s,visibility .3s;transform:none}
-  .scroll-coins{display:none}
+  .scroll-coins,.scroll-coins-foreground{display:none}
 }
 
 /* Become a tester */
